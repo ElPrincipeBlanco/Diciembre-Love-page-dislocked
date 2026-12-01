@@ -63,7 +63,7 @@ hr{border:0;height:1px;margin:18px 0;background:linear-gradient(90deg,transparen
 .song p{margin:0 0 12px;color:var(--ink2);font-size:15px}
 .song .nn{margin:8px 0 10px;font-size:14px;text-align:center}
 .song a{display:block;text-align:center;color:var(--red);font-size:15px;padding:4px}
-</style></head>
+\n.audio-credit{display:block;text-align:center;font:10px/1.5 var(--serif);letter-spacing:.01em;color:var(--ink2);opacity:.78;margin-top:8px}.audio-credit a{color:var(--red);text-decoration:underline;text-underline-offset:2px}\n</style></head>
 <body>
 <div id="sky"></div>
 <main>
@@ -138,7 +138,7 @@ function tick(){
 let tt;function toast(m,ms=3200){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),ms)}
 
 /* ---------- carta ---------- */
-const songHTML=L=>L.song?`<section class="song"><small>COMPOSICIÓN ORIGINAL · CAJITA MUSICAL Y PIANO</small><h3>${esc(D.nanas[L.nana].n)}</h3><button class="cta" id="pl">Escuchar la nana</button><p class="nn" id="nn">Composición original para cajita musical y piano sampleados</p><small class="audio-credit">Timbres: FluidR3_GM de Frank Wen (CC BY 3.0) · Motor de muestras: smplr (MIT)</small></section>`:"";
+const songHTML=L=>L.song?`<section class="song"><small>COMPOSICIÓN ORIGINAL · CAJITA MUSICAL Y PIANO</small><h3>${esc(D.nanas[L.nana].n)}</h3><button class="cta" id="pl">Escuchar la nana</button><p class="nn" id="nn">Composición original para cajita musical y piano sampleados</p><small class="audio-credit">Timbres: <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3_GM · Frank Wen · CC BY 3.0</a> · Motor: <a href="https://github.com/danigb/smplr" target="_blank" rel="noopener">smplr · MIT</a></small></section>`:"";
 function openEnv(n){
  if(!ALL_UNLOCKED&&n>dayIdx(now())){toast(`Paciencia… este sobre se abre el ${n} de diciembre.`);return}
  const first=!isOp(n),L=D.letters[n-1],o=$("#ov");cur=L;
