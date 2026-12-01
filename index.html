@@ -57,38 +57,39 @@ hr{border:0;height:1px;margin:18px 0;background:linear-gradient(90deg,transparen
 .sg{font:26px var(--script);color:var(--red);text-align:right;margin:0 0 18px}
 .cta{display:block;width:100%;border:0;border-radius:30px;padding:14px;background:var(--red);color:#FFF3E0;font:italic 18px var(--serif);cursor:pointer}
 .cta:disabled{opacity:.7}
-.song{
+.music-casket{
  position:relative;isolation:isolate;overflow:hidden;
- background:linear-gradient(145deg,#F3E1C5 0%,#EBD2AA 54%,#E5C79A 100%);
- border:1px solid rgba(177,128,58,.68);border-radius:19px;
- padding:19px 18px 16px;margin:18px 0 10px;
- box-shadow:0 9px 24px rgba(93,55,31,.09),inset 0 1px 0 rgba(255,255,255,.72);
- text-align:center;
+ margin:20px 0 13px;padding:21px 18px 16px;
+ border:1px solid rgba(205,169,103,.8);border-radius:20px;
+ background:radial-gradient(ellipse at 50% 0%,rgba(181,135,88,.2),transparent 58%),linear-gradient(155deg,#171629 0%,#282039 52%,#351d32 100%);
+ box-shadow:0 13px 28px rgba(37,20,39,.2),inset 0 1px 0 rgba(255,245,218,.16);
+ color:#F6E8CD;text-align:center;
 }
-.song:before{
- content:"";position:absolute;inset:7px;border:1px solid rgba(255,250,235,.46);
- border-radius:13px;pointer-events:none;z-index:-1;
-}
-.song-mark{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 9px;color:#9C7655}
-.song-mark span{font:24px/1 Georgia,serif;color:#B3162F}
-.song-mark small{font:11px var(--script);letter-spacing:.16em;color:#8A6A58}
-.song h3{font:italic 400 clamp(25px,6.4vw,31px)/1.18 var(--serif);color:#45302B;margin:0 auto 10px;max-width:18ch}
-.song .nana-note{font:italic 14px/1.55 var(--serif);color:#765A49;max-width:34ch;margin:0 auto 15px}
-.song .cta{max-width:100%;padding:13px 16px;border-radius:28px;background:linear-gradient(135deg,#B3162F,#97142A);box-shadow:0 4px 10px rgba(111,18,39,.16);font:italic 17px var(--serif)}
-.song .cta:active{transform:scale(.985)}
-.song .nn{font:italic 13px/1.4 var(--serif);color:#795F4D;text-align:center;margin:10px 0 2px}
-.audio-info{margin:12px auto 0;max-width:100%;border-top:1px solid rgba(151,111,62,.28);padding-top:9px;text-align:left}
-.audio-info summary{font:11px var(--script);letter-spacing:.09em;color:#805F48;text-align:center;cursor:pointer;list-style:none}
-.audio-info summary::-webkit-details-marker{display:none}
-.audio-info summary:after{content:"＋";padding-left:7px;color:#A33B42}
-.audio-info[open] summary:after{content:"−"}
-.audio-info p{font:11px/1.5 var(--serif);color:#795F4D;text-align:center;margin:6px 0 0;overflow-wrap:anywhere}
-.audio-info a{display:inline;color:#9F2439;text-decoration:underline;text-underline-offset:2px;padding:0}
+.music-casket:before{content:"";position:absolute;inset:7px;border:1px solid rgba(222,186,124,.27);border-radius:14px;pointer-events:none;z-index:-1}
+.music-casket:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(222,186,124,.08);border-radius:50%;top:-125px;left:50%;transform:translateX(-50%);box-shadow:0 0 0 13px rgba(222,186,124,.025),0 0 0 27px rgba(222,186,124,.018);pointer-events:none;z-index:-1}
+.casket-ornament{display:flex;justify-content:center;align-items:center;gap:10px;color:#D7B77C;font:10px var(--script);letter-spacing:.18em}
+.casket-ornament span:first-child,.casket-ornament span:last-child{font:18px Georgia,serif;color:#E5C990}
+.casket-note{font:28px/1.2 Georgia,serif;color:#D9B87C;margin:8px auto 5px;text-shadow:0 0 16px rgba(235,203,149,.22)}
+.music-casket h3{font:italic 400 clamp(25px,6.3vw,31px)/1.16 var(--serif);color:#FFF0D6;margin:0 auto 11px;max-width:18ch}
+.casket-dedication{font:italic 14px/1.6 var(--serif);color:#D9C9B7;max-width:35ch;margin:0 auto 17px}
+.casket-play{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;max-width:100%;min-height:51px;padding:12px 17px;border:1px solid #E5CB97;border-radius:30px;background:linear-gradient(135deg,#E9D1A4,#C89C61);color:#362331;box-shadow:0 5px 14px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.55);font:italic 17px var(--serif);cursor:pointer}
+.casket-play:active{transform:translateY(1px);box-shadow:0 2px 7px rgba(0,0,0,.2)}
+.casket-play:disabled{opacity:.72;cursor:wait}
+.play-symbol{font:22px/1 Georgia,serif;color:#8E2638}
+.casket-state{font:italic 12px/1.45 var(--serif);color:#C9B89F;margin:11px 0 1px}
+.casket-credits{margin:13px auto 0;padding-top:9px;border-top:1px solid rgba(218,187,131,.23);max-width:100%;text-align:center}
+.casket-credits summary{list-style:none;cursor:pointer;color:#D8BC8F;font:11px var(--script);letter-spacing:.1em}
+.casket-credits summary::-webkit-details-marker{display:none}
+.casket-credits summary:after{content:"  ＋";color:#E4C98F}
+.casket-credits[open] summary:after{content:"  −"}
+.casket-credits p{font:10px/1.55 var(--serif);color:#CDBDAA;margin:7px 0 0;overflow-wrap:anywhere}
+.casket-credits a{display:inline;color:#F0D4A3;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:390px){
- .song{padding:17px 13px 14px;border-radius:16px}
- .song h3{font-size:25px}
- .song .nana-note{font-size:13px}
- .song-mark small{font-size:10px;letter-spacing:.12em}
+ .music-casket{padding:19px 14px 15px;border-radius:17px;margin-top:17px}
+ .casket-ornament{font-size:9px;letter-spacing:.14em}
+ .music-casket h3{font-size:25px}
+ .casket-dedication{font-size:13px;line-height:1.55}
+ .casket-play{min-height:49px;font-size:16px}
 }
 </style></head>
 <body>
@@ -165,7 +166,19 @@ function tick(){
 let tt;function toast(m,ms=3200){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),ms)}
 
 /* ---------- carta ---------- */
-const songHTML=L=>L.song?`<section class="song"><div class="song-mark"><span>♪</span><small>UNA MELODÍA PARA TI</small></div><h3>${esc(D.nanas[L.nana].n)}</h3><p class="nana-note">${esc(D.nanas[L.nana].line)}</p><button class="cta" id="pl">Escuchar la nana</button><p class="nn" id="nn">Cajita musical y piano · ${esc(D.nanas[L.nana].mood.toLowerCase())}</p><details class="audio-info"><summary>Instrumentos y créditos</summary><p>Melodía: cajita musical · Acompañamiento: piano acústico</p><p>FluidR3_GM · Frank Wen (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)</p><p>Motor de muestras: <a href="https://github.com/danigb/smplr" target="_blank" rel="noopener">smplr · MIT</a></p></details></section>`:"";
+const songHTML=L=>L.song?`<section class="music-casket">
+ <div class="casket-ornament"><span>✧</span><span>MELODÍA HECHA PARA TI</span><span>✧</span></div>
+ <div class="casket-note">❧</div>
+ <h3>${esc(D.nanas[L.nana].n)}</h3>
+ <p class="casket-dedication">${esc(D.nanas[L.nana].line)}</p>
+ <button class="casket-play" id="pl"><span class="play-symbol">♪</span><span class="play-label">Escuchar la melodía</span></button>
+ <p class="casket-state" id="nn">Una sola cajita musical · ${esc(D.nanas[L.nana].mood.toLowerCase())}</p>
+ <details class="casket-credits"><summary>Detalles de la composición</summary>
+  <p>Instrumento: cajita musical sampleada · Composición original</p>
+  <p>FluidR3_GM · Frank Wen · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>
+  <p>Motor de muestras: <a href="https://github.com/danigb/smplr" target="_blank" rel="noopener">smplr · MIT</a></p>
+ </details>
+</section>`:"";
 function openEnv(n){
  if(!ALL_UNLOCKED&&n>dayIdx(now())){toast(`Paciencia… este sobre se abre el ${n} de diciembre.`);return}
  const first=!isOp(n),L=D.letters[n-1],o=$("#ov");cur=L;
@@ -177,7 +190,7 @@ function openEnv(n){
 }
 function closeL(){stop();$("#ov").className="";render()}
 
-/* ---------- motor musical: cajita sampleada + piano acústico ---------- */
+/* ---------- motor musical: una sola voz de cajita musical ---------- */
 const AUDIO_ENGINE_URL="https://esm.sh/smplr@1.3.0?bundle";
 const midi=s=>{
  const m=/^([A-G])([#b]?)(\d)$/.exec(s);
@@ -185,102 +198,76 @@ const midi=s=>{
  const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]];
  return (+m[3]+1)*12+base+(m[2]==="#"?1:m[2]==="b"?-1:0);
 };
-const scoreNotes=kind=>{
+function scoreNotes(){
  const result=new Set();
  for(const song of D.nanas){
-  if(kind==="music"){
-   for(const bar of song.mel.split("|"))for(const token of bar.trim().split(/\s+/)){
-    const name=token.split(":")[0];if(name!=="R")result.add(midi(name));
-   }
-  }else{
-   for(const chord of song.ch.split(/\s+/)){
-    for(const name of (D.chords[chord]||"").split(/\s+/)){
-     if(name){const n=midi(name);result.add(n);result.add(Math.min(108,n+12));}
-    }
+  for(const bar of song.mel.split("|"))for(const token of bar.trim().split(/\s+/)){
+   const name=token.split(":")[0];if(name!=="R")result.add(midi(name));
+  }
+  for(const chordName of song.ch.split(/\s+/)){
+   for(const name of (D.chords[chordName]||"").split(/\s+/)){
+    if(name){const n=midi(name);result.add(n);result.add(n+12);if(n-12>=36)result.add(n-12)}
    }
   }
  }
- return [...result].sort((a,b)=>a-b);
-};
-let ctx=null,SM=null,audioBus=null,musicBox=null,piano=null,st="idle",playToken=0,finishTimer=null;
-function makeRoom(context){
- const bus=context.createGain();bus.gain.value=.92;
- const compressor=context.createDynamicsCompressor();
- compressor.threshold.value=-16;compressor.knee.value=14;compressor.ratio.value=1.8;
- compressor.attack.value=.018;compressor.release.value=.32;
- bus.connect(compressor);compressor.connect(context.destination);
- // Reflexiones limpias: sin ruido aleatorio ni cola de hiss.
- const taps=[
-  {time:.071,level:.075,pan:-.28},
-  {time:.113,level:.052,pan:.24},
-  {time:.167,level:.027,pan:-.12}
- ];
- for(const tap of taps){
-  const delay=context.createDelay(.25);delay.delayTime.value=tap.time;
-  const gain=context.createGain();gain.gain.value=tap.level;
-  const pan=context.createStereoPanner();pan.pan.value=tap.pan;
-  bus.connect(delay);delay.connect(gain).connect(pan).connect(compressor);
- }
- return bus;
+ return [...result].filter(n=>n>=36&&n<=108).sort((a,b)=>a-b);
 }
+let ctx=null,SM=null,musicBox=null,st="idle",playToken=0,finishTimer=null;
 async function loadInstruments(){
  if(!SM)SM=await import(AUDIO_ENGINE_URL);
- if(!audioBus)audioBus=makeRoom(ctx);
- if(!musicBox)musicBox=SM.Soundfont(ctx,{
-  instrument:"music_box",kit:"FluidR3_GM",volume:88,pan:.08,destination:audioBus,
-  velocityCurve:"soft",notesToLoad:{notes:scoreNotes("music"),fallback:"nearest"}
- });
- if(!piano)piano=SM.Soundfont(ctx,{
-  instrument:"acoustic_grand_piano",kit:"FluidR3_GM",volume:72,pan:-.08,destination:audioBus,
-  velocityCurve:"soft",notesToLoad:{notes:scoreNotes("piano"),fallback:"nearest"}
- });
- await Promise.all([musicBox.ready,piano.ready]);
+ if(!musicBox){
+  musicBox=SM.Soundfont(ctx,{
+   instrument:"music_box",kit:"FluidR3_GM",volume:91,pan:0,
+   destination:ctx.destination,velocityCurve:"soft",
+   notesToLoad:{notes:scoreNotes(),fallback:"nearest"}
+  });
+ }
+ await musicBox.ready;
 }
 function setUI(state){
- st=state;
- const b=$("#pl"),n=$("#nn");if(!b)return;
- b.textContent=state==="busy"?"Afinando la cajita musical…":state==="play"?"Detener la nana":"Escuchar la nana";
+ st=state;const b=$("#pl"),n=$("#nn");if(!b)return;
+ b.textContent=state==="busy"?"Preparando la cajita…":state==="play"?"Detener la melodía":"Escuchar la melodía";
  b.disabled=state==="busy";
  if(n&&cur&&cur.song){
   const song=D.nanas[cur.nana];
-  n.textContent=state==="play"
-   ?"Cajita musical y piano sampleados · "+song.mood.toLowerCase()
-   :"Composición original · cajita musical y piano acústico · "+song.mood.toLowerCase();
+  n.textContent=state==="play"?"Una sola cajita musical · "+song.mood.toLowerCase():"Melodía original para cajita musical · "+song.mood.toLowerCase();
  }
 }
 function stop(){
  playToken++;
  if(finishTimer){clearTimeout(finishTimer);finishTimer=null}
  if(musicBox)musicBox.stop();
- if(piano)piano.stop();
  setUI("idle");
 }
-function schedulePiano(note,when,duration,velocity){piano.start({note,time:when,duration,velocity})}
-function arrangePianoBar(song,bar,chordName,at,beat){
- const tones=(D.chords[chordName]||"").split(/\s+/).map(midi);
- if(tones.length<3)throw new Error("Falta el voicing de "+chordName);
- const bass=tones[0],fifth=tones[1],color=tones[2],third=tones[tones.length-1];
- const upThird=third+12,upFifth=fifth+12,upColor=color+12;
- const phrase=[.96,.88,1,.82][bar%4];
- const play=(note,offset,dur,vel)=>schedulePiano(note,at+offset*beat,dur*beat,Math.round(vel*phrase));
+function boxNote(note,when,duration,velocity){
+ musicBox.start({note,time:when,duration,velocity,ampRelease:.75});
+}
+function arrangeBoxBar(song,bar,chordName,at,beat){
+ const chord=(D.chords[chordName]||"").split(/\s+/).map(midi).sort((a,b)=>a-b);
+ if(chord.length<3)throw new Error("Falta el acorde "+chordName);
+ const low=chord[0],middle=chord[1],top=chord[chord.length-2],high=chord[chord.length-1];
+ const place=n=>{while(n<48)n+=12;while(n>76)n-=12;return n};
+ const tones=[place(low),place(middle),place(top),place(high)];
+ const phrase=[1,.88,.96,.82][bar%4];
+ const play=(n,offset,dur,vel)=>boxNote(n,at+offset*beat,dur*beat,Math.max(12,Math.round(vel*phrase)));
  if(song.style==="sweet"){
-  play(bass,0,1.72,47);play(upThird,.58,.62,32);play(upFifth,1.34,.65,36);play(upColor,2.12,.62,30);
+  play(tones[0],0,1.6,24);play(tones[1],.74,.62,18);play(tones[2],1.48,.62,21);
+  if(bar%2===0)play(tones[3]+12,2.24,.55,17);
  }else if(song.style==="nostalgic"){
-  play(bass,0,2.76,42);play(upThird,.78,1.12,31);play(upFifth,1.92,.88,28);
-  if(bar%4===3)play(upColor,2.47,.42,24);
+  play(tones[0],0,2.7,22);play(tones[2],.9,1.25,17);
+  if(bar%2===1)play(tones[3],2.05,.72,16);
  }else if(song.style==="minor"){
-  play(bass,0,2.82,43);play(upThird,.5,1.35,31);play(upFifth,1.72,.9,27);play(upColor,2.35,.48,23);
+  play(tones[0],0,2.75,23);play(tones[1],.62,1.2,17);play(tones[2],1.72,.86,16);
  }else if(song.style==="celestial"){
-  play(bass,0,2.86,38);play(upFifth,.38,1.72,26);play(upColor,1.28,1.32,24);
-  if(bar%2===0)play(upThird+12,2.1,.72,22);
+  play(tones[0],0,2.65,17);play(tones[2]+12,.58,1.7,16);play(tones[3]+12,1.62,1.1,14);
  }else if(song.style==="rain"){
-  play(bass,0,1.72,45);
-  const flow=[upThird,upFifth,upColor,upThird,upFifth,upColor+12];
-  for(let q=0;q<6;q++)play(flow[q],q*.5+.06,.43,26+(q%3)*2);
+  play(tones[0],0,1.6,20);
+  const flow=[tones[1],tones[3],tones[2],tones[3]+12];
+  for(let q=0;q<4;q++)play(flow[q],q*.72+.08,.52,15+(q%2)*2);
  }else{
-  play(bass,0,2.85,41);
-  const climb=[upThird,upFifth,upColor,upFifth+12];
-  for(let q=0;q<4;q++)play(climb[q],.35+q*.62,.72,27+q*2);
+  play(tones[0],0,2.65,18);
+  const climb=[tones[1],tones[2],tones[3],tones[3]+12];
+  for(let q=0;q<4;q++)play(climb[q],.38+q*.62,.7,14+q*2);
  }
 }
 function scheduleSong(index,token){
@@ -288,24 +275,23 @@ function scheduleSong(index,token){
  if(bars.length!==16||chords.length!==16)throw new Error("La partitura debe tener dieciséis compases.");
  const baseBeat=60/song.bpm,groove=[1.006,.994,1.011,.989],starts=[];let elapsed=0;
  for(let b=0;b<bars.length;b++){starts.push(elapsed);elapsed+=baseBeat*3*groove[b%4]}
- const t0=ctx.currentTime+.18;
+ const t0=ctx.currentTime+.2;
  for(let bar=0;bar<bars.length;bar++){
   if(token!==playToken)return;
   const beat=baseBeat*groove[bar%4],at=t0+starts[bar];
-  arrangePianoBar(song,bar,chords[bar],at,beat);
+  arrangeBoxBar(song,bar,chords[bar],at,beat);
   let cursor=0,noteIndex=0;
-  for(const tokenText of bars[bar].split(/\s+/)){
-   if(!tokenText)continue;
-   const [name,durationText]=tokenText.split(":");const beats=Number(durationText);
+  for(const noteText of bars[bar].split(/\s+/)){
+   if(!noteText)continue;
+   const [name,durationText]=noteText.split(":"),beats=Number(durationText);
    if(!Number.isFinite(beats)||beats<=0)throw new Error("Duración musical inválida.");
    if(name!=="R"){
     const micro=Math.sin((bar+1)*1.37+noteIndex*2.11)*.012;
     const phrasePush=bar%4===3?.014:bar%4===0?-.008:0;
-    const when=at+cursor*beat+micro+phrasePush;
-    const arc=Math.sin((bar/15)*Math.PI),phrase=[1,.92,1.06,.88][bar%4];
-    const base=song.style==="celestial"?60:song.style==="nostalgic"||song.style==="minor"?56:64;
-    const velocity=Math.max(34,Math.min(82,Math.round(base*phrase+arc*5-(bar>12?(bar-12)*2:0))));
-    musicBox.start({note:midi(name),velocity,time:when,duration:Math.max(.3,beats*beat*(beats>=1.8?1.03:.88))});
+    const when=at+cursor*beat+micro+phrasePush,arc=Math.sin((bar/15)*Math.PI),phrase=[1,.92,1.06,.88][bar%4];
+    const base=song.style==="celestial"?67:song.style==="nostalgic"||song.style==="minor"?62:70;
+    const velocity=Math.max(40,Math.min(86,Math.round(base*phrase+arc*5-(bar>12?(bar-12)*2:0))));
+    boxNote(midi(name),when,Math.max(.34,beats*beat*(beats>=1.8?1.04:.9)),velocity);
    }
    cursor+=beats;noteIndex++;
   }
@@ -324,9 +310,9 @@ async function play(index){
   if(token!==playToken)return;
   const seconds=scheduleSong(index,token);if(token!==playToken)return;
   setUI("play");
-  finishTimer=setTimeout(()=>{if(token===playToken){finishTimer=null;setUI("idle")}},Math.ceil((seconds+3.6)*1000));
+  finishTimer=setTimeout(()=>{if(token===playToken){finishTimer=null;setUI("idle")}},Math.ceil((seconds+2.8)*1000));
  }catch(error){
-  console.error("Diciembre Love audio:",error);
+  console.error("Diciembre Love music box:",error);
   if(token===playToken){setUI("idle");toast("No se pudo cargar la cajita musical. Comprueba tu conexión e inténtalo de nuevo.")}
  }
 }
