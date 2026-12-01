@@ -153,7 +153,7 @@ function closeL(){stop();$("#ov").className="";render()}
 /* ---------- seis nanas originales: piano con fraseo humano y arreglos propios ---------- */
 const SR=22050,NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const midi=s=>{
- const m=/^([A-G])([#b]?)(\\d)$/.exec(s);
+ const m=/^([A-G])([#b]?)(\d)$/.exec(s);
  if(!m)throw new Error("Nota no válida: "+s);
  return (+m[3]+1)*12+NN[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0);
 };
@@ -206,13 +206,13 @@ const MIX=[
 function build(i){
  const S=D.nanas[i],M=MIX[i],baseBeat=60/M.bpm;
  const bars=S.mel.split("|").map(x=>x.trim()).filter(Boolean);
- const chords=S.ch.split(/\\s+/).filter(Boolean);
+ const chords=S.ch.split(/\s+/).filter(Boolean);
  if(bars.length!==16||chords.length!==16)throw new Error("La nana debe tener dieciséis compases completos.");
  const groove=[1.006,.994,1.012,.988],starts=[];let total=0;
  for(let b=0;b<bars.length;b++){starts.push(total);total+=baseBeat*3*groove[b%4]}
  const length=Math.ceil((total+4.3)*SR),dryL=new Float32Array(length),dryR=new Float32Array(length);
  for(let bar=0;bar<bars.length;bar++){
-  const at=starts[bar],beat=baseBeat*groove[bar%4],tones=D.chords[chords[bar]].split(/\\s+/);
+  const at=starts[bar],beat=baseBeat*groove[bar%4],tones=D.chords[chords[bar]].split(/\s+/);
   if(tones.length!==3)throw new Error("Acorde incompleto: "+chords[bar]);
   const root=midi(tones[0]),fifth=midi(tones[1]),third=midi(tones[2]),phrase=bar%4;
   if(M.style==="sweet"){
@@ -250,7 +250,7 @@ function build(i){
    if(phrase===3)addPiano(dryL,dryR,at+2.12*beat,.8*beat,root+24,.2,.5,bar*7+4);
   }
   let cursor=0,noteIndex=0;
-  for(const token of bars[bar].split(/\\s+/)){
+  for(const token of bars[bar].split(/\s+/)){
    if(!token)continue;
    const parts=token.split(":"),name=parts[0],beats=Number(parts[1]);
    if(!Number.isFinite(beats)||beats<=0)throw new Error("Duración de nota inválida.");
