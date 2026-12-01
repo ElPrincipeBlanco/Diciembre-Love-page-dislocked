@@ -158,10 +158,7 @@ h1{
 .lab{color:#E8C993;font-size:17px}
 .cd{color:#FFF0D6;text-shadow:0 0 22px rgba(239,199,133,.2)}
 #st{margin:20px 0 28px}
-ol#ls{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:16px 13px;margin:0 auto;padding:0;
-}
+ol#ls{display:block!important;list-style:none!important;margin:0 auto!important;padding:0!important;width:100%!important}
 #ls li{
  position:relative;width:100%;height:auto;aspect-ratio:300/144;
  margin:0;cursor:pointer;touch-action:manipulation;
@@ -436,6 +433,82 @@ ol#ls{display:block!important;grid-template-columns:none!important;width:100%!im
 #ov.unseal #env .envelope-letter{opacity:1;transform:translateY(-12px)}
 #env .envelope-flap{transform-box:fill-box;transform-origin:50% 0%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 #ov.unseal #env .envelope-flap{transform:rotateX(180deg);opacity:.62}
+
+/* FIX DEFINITIVO: DISTRIBUCIÓN ORIGINAL Y TRANSICIÓN SOBRE→CARTA */
+#ls{
+ display:block!important;
+ width:100%!important;
+ margin:0 auto!important;
+ padding:0!important;
+ list-style:none!important;
+ grid-template-columns:none!important;
+}
+#ls>li{
+ display:block!important;
+ float:none!important;
+ clear:both!important;
+ width:min(100%,320px)!important;
+ max-width:320px!important;
+ height:144px!important;
+ min-height:144px!important;
+ aspect-ratio:auto!important;
+ margin:0 auto 16px!important;
+}
+#ls>li>svg{display:block!important;width:100%!important;height:100%!important}
+#ov{display:none;position:fixed;inset:0;z-index:999;overflow:hidden}
+#ov.on{display:block!important}
+#ov #env{
+ position:absolute!important;
+ top:50%!important;left:50%!important;
+ width:min(88vw,470px)!important;
+ height:auto!important;aspect-ratio:300/144!important;
+ z-index:3!important;
+ transform:translate(-50%,-50%) scale(1)!important;
+ opacity:1;visibility:visible;
+ transition:transform .58s cubic-bezier(.2,.8,.2,1),opacity .4s ease,visibility .4s;
+}
+#ov #env svg{display:block;width:100%;height:auto}
+#ov #let{
+ display:block!important;
+ position:absolute!important;
+ top:50%!important;left:50%!important;
+ width:min(440px,calc(100vw - 28px))!important;
+ max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px)!important;
+ overflow:auto!important;
+ z-index:5!important;
+ visibility:hidden!important;
+ opacity:0!important;
+ transform:translate(-50%,-43%) scale(.22)!important;
+ transform-origin:center center!important;
+ transition:transform .78s cubic-bezier(.16,.82,.18,1),opacity .32s ease,visibility 0s linear .78s!important;
+}
+#ov.flight #env{
+ transform:translate(-50%,-78%) scale(.58)!important;
+ opacity:0!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+#ov.flight #let{
+ visibility:visible!important;
+ opacity:1!important;
+ transform:translate(-50%,-50%) scale(1)!important;
+ transition:transform .78s cubic-bezier(.16,.82,.18,1),opacity .32s ease,visibility 0s!important;
+}
+#ov.closing #let{
+ opacity:0!important;visibility:hidden!important;
+ transform:translate(-50%,-44%) scale(.92)!important;
+ transition:.35s ease!important;
+}
+#ov.closing #env{opacity:0!important;visibility:hidden!important;transition:.3s ease!important}
+@media(max-width:390px){
+ #ls>li{width:min(100%,320px)!important;max-width:320px!important;height:144px!important;min-height:144px!important}
+ #ov #env{width:min(90vw,470px)!important}
+ #ov #let{width:calc(100vw - 28px)!important;padding:25px 19px 20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #ls>li{animation:none!important;opacity:1!important}
+ #ov #env,#ov #let{transition-duration:.01ms!important}
+}
 </style></head>
 <body>
 <div id="sky"></div>
@@ -449,7 +522,7 @@ ol#ls{display:block!important;grid-template-columns:none!important;width:100%!im
 <p class="cnt" id="cnt"></p>
 <div id="st"></div>
 </header>
-<ol id="ls"></ol>
+<ol id="ls" style="display:block!important;list-style:none!important;grid-template-columns:none!important;width:100%!important;margin:0 auto!important;padding:0!important"></ol>
 <footer>Hecho con todo el cariño</footer>
 </main>
 <div id="toast" role="status"></div>
@@ -491,7 +564,7 @@ function render(){
  shown=t;
  $("#bar").style.width=oc/31*100+"%";
  $("#cnt").textContent=oc+" de 31 sobres abiertos";
- $("#ls").innerHTML=Array.from({length:31},(_,i)=>{const n=i+1,s=n>t?"l":isOp(n)?"o":"a";return `<li class="${s}" data-n="${n}" style="--i:${i}" role="button" tabindex="0" aria-label="Sobre ${n}">${env(n,s)}</li>`}).join("");
+ $("#ls").innerHTML=Array.from({length:31},(_,i)=>{const n=i+1,s=n>t?"l":isOp(n)?"o":"a";return `<li class="${s}" data-n="${n}" style="--i:${i};display:block!important;position:relative;width:min(100%,320px)!important;max-width:320px!important;min-width:0!important;height:144px!important;aspect-ratio:auto!important;margin:0 auto 16px!important;padding:0!important" role="button" tabindex="0" aria-label="Sobre ${n}">${env(n,s)}</li>`}).join("");
  let lab,cd=false;
  if(t<1){lab="Tu primer sobre se abre en";cd=true}
  else if(oc>=31)lab="Abriste los treinta y un sobres. Gracias por cada día.";
@@ -523,28 +596,36 @@ const songHTML=L=>L.song?`<section class="music-casket">
   <p>Motor de muestras: <a href="https://github.com/danigb/smplr" target="_blank" rel="noopener">smplr · MIT</a></p>
  </details>
 </section>`:"";
+let openingTimer=null,openingId=0;
 function openEnv(n){
  if(!ALL_UNLOCKED&&n>dayIdx(now())){toast("Paciencia… este sobre se abre el "+n+" de diciembre.");return}
  const first=!isOp(n),L=D.letters[n-1],o=$("#ov");
+ if(openingTimer){clearTimeout(openingTimer);openingTimer=null}
  if(o.classList.contains("on"))stop();
  cur=L;
+ const thisOpening=++openingId;
  $("#env").innerHTML=env(n,"a","e",true);
  $("#let").innerHTML='<p class="k">Día '+n+'  ·  '+esc(L.k)+'</p><h2>'+esc(L.t)+'</h2><div class="b">'+L.b.split("\n\n").map(p=>'<p>'+esc(p)+'</p>').join("")+'</div>'+songHTML(L)+'<hr><p class="sg">— El Príncipe Blanco</p><button class="cta" id="x">Guardar en el corazón</button>';
  $("#let").scrollTop=0;
- o.className="on";
- requestAnimationFrame(()=>{
-  o.classList.add("unseal");
-  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(()=>{if(o.classList.contains("on"))o.classList.add("flight")},reduced?30:720);
-  setTimeout(()=>{if(o.classList.contains("on")){o.classList.add("reading");$("#let").scrollTop=0}},reduced?60:1500);
- });
+ o.dataset.opening=String(thisOpening);
+ o.className="on unseal";
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ openingTimer=setTimeout(()=>{
+  if(o.dataset.opening!==String(thisOpening)||!o.classList.contains("on"))return;
+  o.classList.add("flight","reading");
+  $("#let").scrollTop=0;
+  openingTimer=null;
+ },reduced?80:920);
  if(first){opened|=1<<(n-1);LS.set("opened",opened)}
 }
 function closeL(){
- const o=$("#ov");stop();
+ const o=$("#ov");
+ if(openingTimer){clearTimeout(openingTimer);openingTimer=null}
+ openingId++;
+ stop();
  if(!o.classList.contains("on")){o.className="";render();return}
  o.classList.add("closing");
- setTimeout(()=>{o.className="";render()},460);
+ setTimeout(()=>{o.className="";delete o.dataset.opening;render()},420);
 }
 /* ---------- motor musical: una sola voz de cajita musical ---------- */
 const AUDIO_ENGINE_URL="https://esm.sh/smplr@1.3.0?bundle";
