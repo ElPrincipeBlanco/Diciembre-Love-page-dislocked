@@ -1,15 +1,20 @@
-# Diciembre Love — modo de prueba privado
+# Diciembre Love — revisión pública
 
-Esta es una copia de revisión personal del regalo. Los 31 sobres están disponibles desde el primer momento para que el propietario pueda revisar todos los mensajes.
+Esta copia de pruebas está publicada para que el propietario pueda recorrer y escuchar todos los sobres antes de aprobar el regalo definitivo.
 
-## Audio integrado
-Las seis nanas instrumentales se generan y reproducen directamente en el navegador mediante Web Audio API. No se incrustan grabaciones comerciales ni se envía al usuario a enlaces de terceros para escuchar las nanas.
+## Qué se ha revisado
+- Los 31 sobres permanecen desbloqueados.
+- El texto del día 7 fue reescrito.
+- Seis nanas originales diferenciadas, compuestas para esta página.
+- El audio se genera y reproduce dentro del navegador con Web Audio API.
+- No hay enlaces a YouTube, Spotify ni reproductores musicales de terceros.
+- El diseño, las fuentes y la experiencia visual del calendario se conservan.
 
-## Contenido
-- 31 cartas y mensajes.
-- 6 nanas instrumentales originales sintetizadas en la propia página.
-- Calendario de prueba con todos los sobres desbloqueados.
-- Diseño, tipografías, animaciones, manifiesto y caché local.
+## Las nanas
+Las seis piezas usan una melodía original propia, en compás ternario y tempo lento, con timbres sintetizados de caja musical, piano de fieltro y acompañamiento cálido. Cada una tiene carácter, armonía y movimiento distintos. No reproducen las melodías comerciales de las canciones que aparecen como dedicatorias.
 
-## Privacidad
-Este repositorio debe mantenerse privado y su sitio de GitHub Pages debe permanecer sin publicar. No compartas la dirección de esta copia de prueba.
+## Página de pruebas
+https://elprincipeblanco.github.io/Diciembre-Love-page-dislocked/
+
+## Importante
+Esta versión es una copia de revisión. El repositorio principal de Diciembre Love no se modificará hasta que el propietario la apruebe expresamente.
