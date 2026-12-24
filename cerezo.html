@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cerezo en invierno</title>
+<title>Tu cerezo de Nochebuena · Diciembre Love</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500&display=swap" rel="stylesheet">
@@ -14,34 +14,34 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:1px solid #ffd6a0}
 .barra{position:fixed;left:0;right:0;height:8vh;background:#000;transition:transform 2.5s;pointer-events:none}
 .libre #b1{transform:translateY(-100%)}.libre #b2{transform:translateY(100%)}
-#verso{position:fixed;left:0;right:0;bottom:8vh;padding:3vh 5% calc(1vh + env(safe-area-inset-bottom));text-align:center;font:normal 500 clamp(16px,min(5.6vw,5vh),38px)/1.55 'Lora',Georgia,serif;color:#fff4dc;text-shadow:0 0 3px #000,0 2px 6px #000,0 0 18px #000;background:radial-gradient(closest-side,rgba(1,0,6,.9),rgba(1,0,6,.65) 60%,transparent);pointer-events:none}
+#verso{position:fixed;left:0;right:0;bottom:8vh;max-width:min(94vw,960px);margin-inline:auto;box-sizing:border-box;padding:3vh 5% calc(1vh + env(safe-area-inset-bottom));text-align:center;font:normal 500 clamp(16px,min(5.6vw,5vh),38px)/1.55 'Lora',Georgia,serif;color:#fff4dc;text-shadow:0 0 3px #000,0 2px 6px #000,0 0 18px #000;background:radial-gradient(closest-side,rgba(1,0,6,.92),rgba(1,0,6,.68) 62%,transparent);pointer-events:none}
 .libre #verso{bottom:auto;top:0;font-size:clamp(15px,min(4.6vw,4vh),28px)}
 #verso.sale{opacity:0;transform:translateY(-10px);transition:.5s ease}
 .p{display:inline-block;opacity:0;animation:entra 1.4s ease-out forwards;will-change:opacity,transform}
 @keyframes entra{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
-#inicio{position:fixed;inset:0;width:100%;background:#000;font-size:26px;z-index:3;text-shadow:0 0 20px #e56aa8}
-.regalo{position:fixed;display:none;align-items:flex-end;justify-content:center;padding:0;font-size:clamp(13px,1.6vw,18px);text-shadow:0 0 8px #000}
+#inicio span{font-size:clamp(25px,5.4vw,42px);line-height:1.2;max-width:720px;text-wrap:balance}#inicio small{max-width:340px;color:#d7c2d9;font:500 10px/1.9 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}#inicio:after{content:"✧";margin-top:13px;color:#f2d9a0;font-size:28px;animation:latido 3s ease-in-out infinite}@keyframes latido{50%{opacity:.38;transform:scale(.82)}}
+.regalo{position:fixed;display:none;align-items:flex-end;justify-content:center;box-sizing:border-box;padding:4px 3px;min-height:40px;border:1px solid rgba(246,220,164,.48);border-radius:999px;background:rgba(13,8,27,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#ffe8c2;font-size:clamp(10px,1.4vw,13px);text-shadow:0 1px 7px #000;box-shadow:0 4px 20px rgba(0,0,0,.24);transition:background .25s,border-color .25s,transform .25s}
 .libre .regalo{display:flex}.libre .regalo[hidden]{display:none}
-.regalo span{flex:none;width:100px;line-height:1.1;pointer-events:none}
+.regalo span{display:block;flex:none;width:100%;line-height:1.12;text-align:center;text-wrap:balance;pointer-events:none}.regalo:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}.regalo:active{transform:scale(.96);background:rgba(69,28,62,.9)}
 .dentro.libre #verso{padding-top:calc(env(safe-area-inset-top) + 58px)}
 .mandos{flex-wrap:wrap;padding:0 8px;position:fixed;z-index:4;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 1vh);display:flex;justify-content:center;gap:10px;pointer-events:none}
 .mandos button{pointer-events:auto;padding:7px 16px;border:1px solid rgba(229,203,151,.6);border-radius:30px;background:rgba(20,10,30,.72);color:#f6dca4;font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
 .mandos button[hidden]{display:none}
-#joya{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;padding:7vh 5% calc(3vh + env(safe-area-inset-bottom));box-sizing:border-box;text-align:center;background:radial-gradient(circle at 50% 40%,rgba(58,24,78,.96),rgba(6,3,18,.98) 70%);animation:surge .7s ease-out}
-#joya h2{margin:0;font:500 clamp(14px,4vw,19px) 'Lora',Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:#f6dca4}
+#joya{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.35vh;overflow-y:auto;overscroll-behavior:contain;padding: max(26px,env(safe-area-inset-top)) 5% calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:center;background:radial-gradient(circle at 50% 38%,rgba(73,31,86,.97),rgba(6,3,18,.99) 72%);animation:surge .7s ease-out}
+.joya-kicker{color:rgba(246,220,164,.72);font:600 9px/1.6 system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase}.joya-indice{color:rgba(231,211,226,.62);font:600 9px/1.5 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase}#joya h2{margin:0;font:500 clamp(17px,4.5vw,23px) 'Lora',Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#f6dca4}
 #joya p{margin:0;white-space:pre-line;font-size:clamp(16px,4.8vw,24px);line-height:1.5;color:#fff4dc}
-#joya button{position:relative;z-index:1;margin-top:1vh;padding:10px 26px;border:1px solid #e5cb97;border-radius:30px;color:#f6dca4}
+#joya button{position:relative;z-index:1;margin-top:.5vh;padding:11px 27px;border:1px solid rgba(229,203,151,.8);border-radius:30px;background:linear-gradient(120deg,rgba(76,42,73,.82),rgba(25,16,40,.92));color:#f6dca4;font:500 12px/1.2 system-ui,sans-serif;letter-spacing:.06em;box-shadow:0 8px 26px rgba(0,0,0,.2);transition:transform .2s,background .2s}#joya button:hover{transform:translateY(-2px);background:linear-gradient(120deg,rgba(105,53,89,.9),rgba(35,20,48,.96))}#joya button:focus-visible{outline:2px solid #fff0bd;outline-offset:4px}
 .vitrina{pointer-events:none;position:relative;flex:0 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;width:100%;animation:llega 1.3s cubic-bezier(.2,.9,.3,1.2) both}
 .vitrina:before{content:"";position:absolute;width:min(130vw,80vh);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(rgba(255,220,160,.13) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:gira 60s linear infinite}
 .marco{position:relative;line-height:0;animation:flota 5s ease-in-out infinite}
-.marco img,.marco canvas{position:static;display:block;max-width:min(88vw,460px);max-height:50vh;width:auto;height:auto;filter:drop-shadow(0 0 22px rgba(255,205,235,.35))}
+.marco img,.marco canvas{position:static;display:block;max-width:min(88vw,460px);max-height:min(46vh,500px);width:auto;height:auto;filter:drop-shadow(0 0 25px rgba(255,205,235,.38))}
 .brillo{position:absolute;width:22px;height:22px;margin:-11px;pointer-events:none;background:radial-gradient(circle,#fff 0 9%,transparent 30%),linear-gradient(transparent 46%,#fff 50%,transparent 54%),linear-gradient(90deg,transparent 46%,#fff 50%,transparent 54%);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent);opacity:0;animation:destello 2.6s ease-in-out infinite}
 @keyframes surge{from{opacity:0}}
 @keyframes llega{from{opacity:0;transform:scale(.3) translateY(18vh)}}
 @keyframes gira{to{transform:rotate(1turn)}}
 @keyframes flota{50%{transform:translateY(-9px)}}
 @keyframes destello{0%,70%,100%{opacity:0;transform:scale(.3) rotate(0)}82%{opacity:1;transform:scale(1.25) rotate(45deg)}}
-@media (prefers-reduced-motion:reduce){.vitrina:before,.marco,.brillo{animation:none}}
+@media (prefers-reduced-motion:reduce){.vitrina:before,.marco,.brillo,#inicio:after{animation:none}.p{animation:none;opacity:1}}@media(max-height:620px){#joya{justify-content:flex-start;gap:9px}.marco img,.marco canvas{max-height:38vh}}
 .movil .vitrina:before{animation:none}
 .movil .marco img,.movil .marco canvas{filter:none}
 .movil .marco:before{content:"";position:absolute;inset:-6%;z-index:-1;background:radial-gradient(closest-side,rgba(255,205,235,.2),transparent)}
@@ -51,7 +51,7 @@ button:focus-visible{outline:1px solid #ffd6a0}
 <canvas id="c" aria-label="Cerezo luminoso bajo la luna"></canvas>
 <div class="barra" id="b1" style="top:0"></div><div class="barra" id="b2" style="bottom:0"></div>
 <div id="verso" aria-live="polite"></div>
-<button id="inicio">Toca para comenzar</button>
+<button id="inicio"><span>Una noche guardada para ti</span><small>Hay recuerdos que merecen su propio cielo</small></button>
 <div class="mandos"><button id="musica">♪ Escuchar la melodía</button><button id="otra" hidden>↺ Volver a ver</button><button id="ver" hidden>🎁 Mostrar regalos</button></div>
 <script>
 // ===== Guion: [verso, zoom, cámara x, cámara y, cambios] =====
@@ -153,7 +153,7 @@ const MODO=window.CEREZO_MODO||new URLSearchParams(location.hash.slice(1)).get('
 const PRUEBA=true; // Repositorio de pruebas: controles de regalos visibles.
 let forzado=null;
 const hayRegalos=()=>forzado??(MODO==='si'||(MODO==='auto'&&new Date()>=new Date(2026,11,25)));
-const SECRETO='Cada uno guarda un secreto.',MANANA='Tus regalos aparecerán mañana,\nel 25, en Navidad.';
+const SECRETO='Cada uno guarda un secreto.\nY cada secreto tiene algo de nosotros.',MANANA='Tus regalos aparecerán mañana,\nel 25, cuando llegue la Navidad.';
 const despedida=()=>hayRegalos()?SECRETO:MANANA;
 let visibles=false;
 
@@ -241,14 +241,14 @@ function flor(q,alfa){
 
 // ===== Regalos =====
 const REGALOS=[
-  [-1.35,.4,.3,'#5b2380','#f2d9ff','Regalo 1','Todo el que tengo,\nsin ninguna prisa.',{nieve:380,petalos:15,luciernagas:0,calido:0}],
-  [-.7,.34,.44,'#a3246c','#ffd3e8','Regalo 2','Volveré a florecer\naunque regrese el frío.',{nieve:0,petalos:190,brillo:1.9,luciernagas:0,calido:0}],
-  [0,.46,.3,'#17695c','#b9ffe4','Regalo 3','Para cuando el silencio\nse haga largo.'],
-  [.7,.34,.4,'#8f5716','#ffe2a6','Regalo 4','Que nunca camines\na oscuras.',{nieve:0,petalos:50,luciernagas:90,calido:1}],
-  [1.35,.42,.3,'#253784','#cfd8ff','Regalo 5','Un pedacito de esta noche,\npara siempre.']
+  [-1.35,.4,.3,'#5b2380','#f2d9ff','Mi tiempo','Todo el que tengo,\nsin ninguna prisa.',{nieve:380,petalos:15,luciernagas:0,calido:0}],
+  [-.7,.34,.44,'#a3246c','#ffd3e8','Tu fénix','Volveré a florecer\naunque regrese el frío.',{nieve:0,petalos:190,brillo:1.9,luciernagas:0,calido:0}],
+  [0,.46,.3,'#17695c','#b9ffe4','Compañía','Para cuando el silencio\nse haga largo.'],
+  [.7,.34,.4,'#8f5716','#ffe2a6','Luz para ti','Que nunca camines\na oscuras.',{nieve:0,petalos:50,luciernagas:90,calido:1}],
+  [1.35,.42,.3,'#253784','#cfd8ff','Nuestra noche','Un pedacito de esta noche,\npara siempre.']
 ].map(([px,w,h,col,cinta,nombre,frase,cambios],j)=>{
   const g={px,py:j%2?.06:.38,w,h,col,cinta,frase,cambios,a:0,hasta:0,b:document.createElement('button')};
-  g.b.className='regalo';g.b.hidden=true;g.b.innerHTML='<span>'+nombre+'</span>';g.j=j;g.b.onclick=()=>abrir(g);document.body.append(g.b);return g;
+  g.b.className='regalo';g.b.hidden=true;g.b.innerHTML='<span>'+nombre+'</span>';g.b.setAttribute('aria-label','Abrir '+nombre);g.b.title='Descubrir: '+nombre;g.j=j;g.b.onclick=()=>abrir(g);document.body.append(g.b);return g;
 });
 function regalo(g,j){
   const {px,py,w,h,a}=g;
@@ -350,7 +350,7 @@ function pintar(ahora){
     g.a+=((t<g.hasta?1:0)-g.a)*(1-Math.pow(.92,dt));
     if(libre&&visibles){
       regalo(g,j);
-      const an=Math.max(44,g.w*1.4*k),caja=[W/2+(g.px-V.fx)*k-an/2,Cy+(g.py-g.h-.2-V.fy)*k,an,(g.h+.2)*k+20].map(v=>v.toFixed(1));
+      const an=Math.max(54,g.w*1.4*k),caja=[W/2+(g.px-V.fx)*k-an/2,Cy+(g.py-g.h-.2-V.fy)*k,an,(g.h+.2)*k+20].map(v=>v.toFixed(1));
       if(g.caja!==''+caja){g.caja=''+caja;const [left,top,width,height]=caja.map(v=>v+'px');Object.assign(g.b.style,{left,top,width,height})}
     }
   });
@@ -382,15 +382,15 @@ function pintar(ahora){
   requestAnimationFrame(pintar);
 }
 
-setInterval(()=>{if(libre&&!visibles&&hayRegalos()){mostrarRegalos();escribir(SECRETO)}},1000);
+setInterval(()=>{if(libre&&!visibles&&hayRegalos()){mostrarRegalos();escribir(SECRETO);if(PRUEBA)rotularVer()}},1000);
 
 // ===== Película =====
 function escribir(txt){
-  const v=$('#verso');v.className='';v.innerHTML='';let n=0;
+  const v=$('#verso');v.className='';v.innerHTML='';let n=0;const cadencia=calma<1?0:.17;
   for(const l of txt.split('\n')){
     const fila=document.createElement('div');
-    for(const pal of l.split(' ')){const w=document.createElement('span');w.className='p';w.textContent=pal;w.style.animationDelay=n++*.22+'s';fila.append(w,' ')}
-    v.append(fila);
+    for(const pal of l.split(' ')){const w=document.createElement('span');w.className='p';w.textContent=pal;w.style.animationDelay=n++*cadencia+'s';fila.append(w,' ')}
+    n+=2;v.append(fila);
   }
 }
 function fundir(despues){clearTimeout(reloj);$('#verso').className='sale';reloj=setTimeout(despues,550)}
@@ -398,16 +398,16 @@ function escena(){
   if(++paso>=ESCENAS.length)return fundir(final);
   const [txt,z,fx,fy,cambios]=ESCENAS[paso];
   Object.assign(O,{z,fx,fy},cambios);
-  fundir(()=>{escribir(txt);reloj=setTimeout(escena,3600+txt.length*60)});
+  fundir(()=>{escribir(txt);const pausa=Math.max(4700,txt.split(/\s+/).length*250+1700);reloj=setTimeout(escena,pausa)});
 }
 function final(){
   libre=true;document.body.classList.add('libre');
   Object.assign(O,{z:1,fx:0,fy:-1.7,arbol:1,nieve:90,petalos:80,luciernagas:15,calido:0,brillo:1.3,jade:.5,noche:.12});
-  mostrarRegalos();$('#otra').hidden=false;escribir(despedida());
+  mostrarRegalos();$('#otra').hidden=false;$('#ver').hidden=!PRUEBA;if(PRUEBA)rotularVer();escribir(despedida());
 }
 function mostrarRegalos(){visibles=hayRegalos();for(const g of REGALOS)g.b.hidden=!visibles}
 function pelicula(){
-  cerrarJoya();libre=false;document.body.classList.remove('libre');$('#otra').hidden=true;paso=-1;Object.assign(O,INICIAL);escena();
+  cerrarJoya();libre=false;visibles=false;document.body.classList.remove('libre');$('#otra').hidden=true;$('#ver').hidden=true;paso=-1;Object.assign(O,INICIAL);escena();
 }
 function lluvia(px,py){for(let i=0;i<24;i++)chispas.push({x:px,y:py,vx:Math.random()*5-2.5,vy:-Math.random()*3.5,a:1})}
 function abrir(g){
@@ -430,17 +430,18 @@ const TESOROS=[
   ['Luz para ti',m=>pieza(m,farol,'Farol con luciérnagas')],
   ['Nuestra noche',m=>pieza(m,cupula,'Cúpula de cristal con un cerezo')]
 ];
-let animando=0;
+let animando=0,focoRegalo=null;
 function mostrar(g){
   const [nombre,poner]=TESOROS[g.j],caja=document.createElement('div');
-  caja.id='joya';caja.setAttribute('role','dialog');caja.setAttribute('aria-label',nombre);
-  caja.innerHTML='<h2></h2><div class="vitrina"><div class="marco"></div></div><p></p><button>Guardar en el corazón</button>';
+  caja.id='joya';caja.setAttribute('role','dialog');caja.setAttribute('aria-modal','true');caja.setAttribute('aria-label',nombre);
+  caja.innerHTML='<div class="joya-kicker">Un recuerdo entre las ramas</div><h2></h2><div class="vitrina"><div class="marco"></div></div><p></p><div class="joya-indice"></div><button>Volver al cerezo</button>';
   caja.querySelector('h2').textContent=nombre;caja.querySelector('p').textContent=g.frase;
-  poner(caja.querySelector('.marco'));
+  caja.querySelector('.joya-indice').textContent='RECUERDO '+String(g.j+1).padStart(2,'0')+' / 05';
+  poner(caja.querySelector('.marco'));focoRegalo=g.b;
   caja.querySelector('button').onclick=cerrarJoya;
   document.body.append(caja);caja.querySelector('button').focus({preventScroll:true});
 }
-function cerrarJoya(){cancelAnimationFrame(animando);animando=0;$('#joya')?.remove();if(libre)escribir(SECRETO)}
+function cerrarJoya(){cancelAnimationFrame(animando);animando=0;$('#joya')?.remove();const volver=focoRegalo;focoRegalo=null;if(libre)escribir(SECRETO);volver?.focus({preventScroll:true})}
 addEventListener('keydown',e=>{if(e.key==='Escape')cerrarJoya()});
 
 // ===== Las tres piezas dibujadas =====
@@ -607,10 +608,10 @@ async function tocar(){
 }
 $('#musica').onclick=()=>sonando?callar():tocar();
 $('#otra').onclick=pelicula;
-const rotularVer=()=>$('#ver').textContent=hayRegalos()?'🎁 Ocultar regalos':'🎁 Mostrar regalos';
-if(PRUEBA){$('#ver').hidden=false;rotularVer()}
-$('#ver').onclick=()=>{ // salta directo al final para poder probarlos
-  forzado=!hayRegalos();rotularVer();clearTimeout(reloj);$('#inicio')?.remove();empezado=true;final();
+const rotularVer=()=>$('#ver').textContent=hayRegalos()?'✦ Guardar los regalos':'🎁 Descubrir los regalos';
+if(PRUEBA)rotularVer();
+$('#ver').onclick=()=>{ // En pruebas permite descubrir u ocultar los cinco regalos sin alterar el calendario.
+  forzado=!hayRegalos();clearTimeout(reloj);$('#inicio')?.remove();empezado=true;final();
 };
 addEventListener('pagehide',callar);
 if(window.parent!==window)document.body.classList.add('dentro');
