@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cerezo en invierno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#01010a;color:#fbeaf5;font-family:'Lora',Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:1px solid #ffd6a0}
+.barra{position:fixed;left:0;right:0;height:8vh;background:#000;transition:transform 2.5s;pointer-events:none}
+.libre #b1{transform:translateY(-100%)}.libre #b2{transform:translateY(100%)}
+#verso{position:fixed;left:0;right:0;bottom:8vh;padding:3vh 5% calc(1vh + env(safe-area-inset-bottom));text-align:center;font:normal 500 clamp(16px,min(5.6vw,5vh),38px)/1.55 'Lora',Georgia,serif;color:#fff4dc;text-shadow:0 0 3px #000,0 2px 6px #000,0 0 18px #000;background:radial-gradient(closest-side,rgba(1,0,6,.9),rgba(1,0,6,.65) 60%,transparent);pointer-events:none}
+.libre #verso{bottom:auto;top:0;font-size:clamp(15px,min(4.6vw,4vh),28px)}
+#verso.sale{opacity:0;transform:translateY(-10px);transition:.5s ease}
+.p{display:inline-block;opacity:0;animation:entra 1.4s ease-out forwards;will-change:opacity,transform}
+@keyframes entra{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+#inicio{position:fixed;inset:0;width:100%;background:#000;font-size:26px;z-index:3;text-shadow:0 0 20px #e56aa8}
+.regalo{position:fixed;display:none;align-items:flex-end;justify-content:center;padding:0;font-size:clamp(13px,1.6vw,18px);text-shadow:0 0 8px #000}
+.libre .regalo{display:flex}.libre .regalo[hidden]{display:none}
+.regalo span{flex:none;width:100px;line-height:1.1;pointer-events:none}
+.dentro.libre #verso{padding-top:calc(env(safe-area-inset-top) + 58px)}
+.mandos{flex-wrap:wrap;padding:0 8px;position:fixed;z-index:4;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 1vh);display:flex;justify-content:center;gap:10px;pointer-events:none}
+.mandos button{pointer-events:auto;padding:7px 16px;border:1px solid rgba(229,203,151,.6);border-radius:30px;background:rgba(20,10,30,.72);color:#f6dca4;font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
+.mandos button[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Cerezo luminoso bajo la luna"></canvas>
+<div class="barra" id="b1" style="top:0"></div><div class="barra" id="b2" style="bottom:0"></div>
+<div id="verso" aria-live="polite"></div>
+<button id="inicio">Toca para comenzar</button>
+<div class="mandos"><button id="musica">♪ Escuchar la melodía</button><button id="otra" hidden>↺ Volver a ver</button><button id="ver" hidden>🎁 Mostrar regalos</button></div>
+<script>
+// ===== Guion: [verso, zoom, cámara x, cámara y, cambios] =====
+const ESCENAS=[
+['No es un árbol de Navidad.\nNo nació para durar una noche.',1.2,.5,-3],
+['Es un cerezo\nque aprendió a esperar.',1,0,-1.7,{arbol:1,petalos:50,noche:.38,brillo:1}],
+['Hojas de jade,\nramas de invierno.',2,-.7,-2.6,{jade:1}],
+['Raíces de tiempo,\nmás hondas que el olvido.',2.4,0,-.25],
+['Y un origen\nque solo él recuerda.',1.7,0,-1],
+['Cuando el frío se rinda,\nseguirá floreciendo.',1.2,0,-2.2,{brillo:1.6,nieve:30,petalos:110,noche:.22}],
+['Será hermoso en primavera,\ncuando todo se atreve a amar.',1.5,.3,-2.4,{nieve:0,petalos:180}],
+['Pero su latido más hondo\nes un verano.',1.1,0,-1.7,{calido:1,luciernagas:70,petalos:70}],
+['Allí te conocí.',.92,.2,-1.9,{brillo:1.8,noche:.08}]
+];
+const $=s=>document.querySelector(s),c=$('#c'),x=c.getContext('2d'),TAU=Math.PI*2;
+const calma=matchMedia('(prefers-reduced-motion: reduce)').matches?.25:1;
+let sem=11;const r=(a=0,b=1)=>a+(sem=sem*16807%2147483647)/2147483647*(b-a);
+const lienzo=n=>Object.assign(document.createElement('canvas'),{width:n,height:n});
+const disco=(g,px,py,rad,col)=>{g.fillStyle=col;g.beginPath();g.arc(px,py,rad,0,TAU);g.fill()};
+function halo(g,px,py,rad,rgb,a){
+  const q=g.createRadialGradient(px,py,0,px,py,rad);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);
+  disco(g,px,py,rad,q);
+}
+const sello=(rgb,n=128)=>{const s=lienzo(n);halo(s.getContext('2d'),n/2,n/2,n/2,rgb,1);return s};
+const LUZ=sello('255,225,130',64),CHISPA=sello('255,226,160',64),NIEBLA=sello('150,135,200',512);
+const brillar=(s,px,py,rad,a)=>{x.globalAlpha=Math.max(0,Math.min(1,a));x.drawImage(s,px-rad,py-rad,rad*2,rad*2);x.globalAlpha=1};
+function petalo(g,l){
+  g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-l*.7,-l*.3,-l*.55,-l*1.1,-l*.16,-l);g.lineTo(0,-l*.82);g.lineTo(l*.16,-l);g.bezierCurveTo(l*.55,-l*1.1,l*.7,-l*.3,0,0);g.fill();
+}
+function floreta(g,l,col){
+  const q=g.createRadialGradient(0,0,0,0,0,l);q.addColorStop(0,'#fff6fb');q.addColorStop(.75,col);q.addColorStop(1,col);
+  g.fillStyle=q;for(let k=0;k<5;k++){petalo(g,l);g.rotate(TAU/5)}
+  g.shadowBlur=0;g.strokeStyle='#ffe3a3';g.lineWidth=l*.025;
+  for(let k=0;k<9;k++){const a=k*.7,e=l*(k%2?.42:.3);g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*e,Math.sin(a)*e);g.stroke();disco(g,Math.cos(a)*e,Math.sin(a)*e,l*.035,'#ffd577')}
+}
+function racimo(cols,hoja){
+  const s=lienzo(256),g=s.getContext('2d');
+  for(let i=0;i<75;i++){
+    const a=r(0,TAU),m=Math.sqrt(r())*105,l=r(9,19);
+    g.save();g.translate(128+Math.cos(a)*m,128+Math.sin(a)*m*.8);g.rotate(r(0,TAU));
+    g.shadowColor=cols[i%3];g.shadowBlur=9;g.globalAlpha=r(.7,1);
+    if(hoja){g.fillStyle=cols[i%3];g.beginPath();g.moveTo(-l*1.3,0);g.quadraticCurveTo(0,-l*.8,l*1.3,0);g.quadraticCurveTo(0,l*.8,-l*1.3,0);g.fill()}
+    else floreta(g,l,cols[i%3]);
+    g.restore();
+  }
+  return s;
+}
+const R=[['#ff8fc8','#e0509f','#ffb8dc'],['#b83d88','#80286f','#dc5fa8'],['#ffc6e4','#ff98d0','#ffe4f3'],['#a955b8','#74348a','#d278d6']].map(p=>racimo(p));
+const jade=racimo(['#8ff0c8','#3fbf98','#c5ffe6'],1);
+const suelta=lienzo(128);{const g=suelta.getContext('2d');g.translate(64,64);g.shadowColor='#ff9fd0';g.shadowBlur=12;floreta(g,50,'#ff9fd0')}
+const luna=lienzo(800);{
+  const g=luna.getContext('2d');g.beginPath();g.arc(400,400,398,0,TAU);g.clip();
+  let q=g.createRadialGradient(320,290,40,400,400,400);q.addColorStop(0,'#f1ecdf');q.addColorStop(.75,'#d3ccdc');q.addColorStop(1,'#8f87ac');g.fillStyle=q;g.fillRect(0,0,800,800);
+  for(const [a,b,R0] of [[290,230,150],[480,280,110],[560,390,80],[250,420,100],[370,500,90],[180,310,80]])
+    for(let i=0;i<70;i++)halo(g,a+r(-R0,R0)*.75,b+r(-R0,R0)*.6,r(.12,.42)*R0,'80,76,108',r(.07,.2));
+  for(let i=0;i<70;i++){const a=r(0,TAU),l=r(70,380);g.strokeStyle=`rgba(255,252,242,${r(.05,.17)})`;g.lineWidth=r(1,5);g.beginPath();g.moveTo(440,645);g.lineTo(440+Math.cos(a)*l,645+Math.sin(a)*l);g.stroke()}
+  for(let i=0;i<480;i++){
+    const a=r(0,800),b=r(0,800),l=2+r()**5*42;disco(g,a,b,l,`rgba(80,72,108,${r(.06,.2)})`);g.lineWidth=Math.max(1,l*.17);
+    for(const [col,i0,f] of [['rgba(50,42,80,.4)',2.4,5.5],['rgba(255,253,244,.6)',-.7,2.2]]){g.strokeStyle=col;g.beginPath();g.arc(a,b,l,i0,f);g.stroke()}
+  }
+  halo(g,440,645,45,'255,253,245',1);
+  for(let i=0;i<7000;i++)disco(g,r(0,800),r(0,800),r(.6,2.2),i%2?'rgba(255,255,255,.15)':'rgba(50,42,80,.15)');
+  q=g.createRadialGradient(330,300,180,400,400,400);q.addColorStop(0,'rgba(20,14,50,0)');q.addColorStop(1,'rgba(20,14,50,.55)');g.fillStyle=q;g.fillRect(0,0,800,800);
+}
+// ===== Árbol: tronco retorcido, ramas y raíces =====
+const ramas=[],puntas=[];
+const bez=(p,u)=>[0,1].map(k=>(1-u)**3*p[k]+3*(1-u)**2*u*p[k+2]+3*(1-u)*u*u*p[k+4]+u**3*p[k+6]);
+function rama(p,w0,w1,n){
+  const N=w0>.15?26:8,pts=[];for(let i=0;i<=N;i++)pts.push([...bez(p,i/N),w0+(w1-w0)*i/N]);
+  ramas.push(pts);
+  if(n)for(let i=0;i<(n==3?5:3);i++){
+    const u=r(.35,1),[sx,sy]=bez(p,u),[ax,ay]=bez(p,u-.05),a=Math.atan2(sy-ay,sx-ax)+(i%2?1:-1)*r(.35,1.15),L=n==3?r(.45,.85):n==2?r(.22,.42):r(.1,.22),w=(w0+(w1-w0)*u)*.62;
+    const ex=sx+Math.cos(a)*L,ey=Math.max(-3.5,sy+Math.sin(a)*L-L*.25);
+    rama([sx,sy,sx+Math.cos(a)*L*.5,sy+Math.sin(a)*L*.5,ex+r(-.08,.08),ey+r(0,.15),ex,ey],w,w*.2,n-1);
+    if(n>1||r()<.6)puntas.push([ex,ey]);
+  }
+}
+rama([0,0,.38,-.55,-.38,-.85,.02,-1.45],.52,.28,0);
+const guias=[];
+ramas[0].forEach((p,i)=>p[2]+=.24*Math.max(0,1-i/8)**2);
+for(const p of [[-.9,-1.7,-1.75,-2.15],[.8,-1.6,1.8,-2.05],[-.7,-2.3,-.9,-2.95],[-.15,-2.5,.2,-3.25],[.9,-2.3,1.1,-2.85]]){guias.push(ramas.length);rama([-.1,-1.12,.04,-1.65,...p],.26,.04,3)}
+rama([-.06,-.86,-.2,-1.2,-.9,-1.05,-1.45,-1.45],.18,.035,3);
+puntas.push([-1.75,-2.15],[1.8,-2.05],[-.9,-2.95],[.2,-3.25],[1.1,-2.85],[-1.45,-1.45]);
+for(const [ex,ey] of [[-1.05,.1],[1,.09],[-.4,.18],[.55,.17]])rama([0,-.35,ex*.1,0,ex*.45,-.04,ex,ey],.3,.01,0);
+for(let i=0;i<130;i++){const a=r(0,TAU),d=Math.sqrt(r());puntas.push([Math.cos(a)*d*2.1,-2.45+Math.sin(a)*d*(Math.sin(a)>0?.65:1.15)])}
+const copas=puntas.map(([px,py],i)=>({x:px,y:py,s:r(.28,.55),k:Math.floor(r(0,4)),j:i%8==0,ph:r(0,TAU),atras:r()<.65}));
+const alfombra=Array.from({length:260},()=>[r(-1,1)*r(0,2.6),r(0,.3),r(0,TAU)]);
+
+const floretas=Array.from({length:220},()=>{const [px,py]=puntas[Math.floor(r(0,puntas.length))];return{x:px+r(-.14,.14),y:py+r(-.12,.12),s:r(.08,.16),ph:r(0,TAU)}});
+// ===== ¿Hoy tocan los regalos? =====
+// Aparecen desde el 25 de diciembre. Con #regalos=si o #regalos=no se fuerza para revisar.
+const MODO=window.CEREZO_MODO||new URLSearchParams(location.hash.slice(1)).get('regalos')||'auto';
+// Solo en la página de pruebas hay un botón para mostrarlos u ocultarlos a mano
+const PRUEBA=window.CEREZO_PRUEBA||new URLSearchParams(location.hash.slice(1)).has('prueba');
+let forzado=null;
+const hayRegalos=()=>forzado??(MODO==='si'||(MODO==='auto'&&new Date()>=new Date(2026,11,25)));
+const SECRETO='Cada uno guarda un secreto.',MANANA='Tus regalos aparecerán mañana,\nel 25, en Navidad.';
+const despedida=()=>hayRegalos()?SECRETO:MANANA;
+let visibles=false;
+
+// ===== Estado y cámara =====
+const INICIAL={z:1.25,fx:.6,fy:-3,arbol:0,nieve:200,petalos:0,luciernagas:0,calido:0,brillo:.7,jade:.4,noche:.7};
+const V={...INICIAL},O={...INICIAL};
+let viento=0,antes=0,W,H,S,Cy,d,fina=false,tope=false,cuadros=0,suma=0,t=0,paso=-1,libre=false,reloj,audio,salida,musica=0;
+function medir(){
+  W=innerWidth;H=innerHeight;const dp=devicePixelRatio||1;
+  d=fina?Math.min(dp,2,Math.sqrt(6e6/(W*H))):Math.min(dp,1.5,Math.sqrt(4e6/(W*H)));c.width=W*d;c.height=H*d;cielo=0;
+  S=Math.min(W/5.1,H*.66/3.9);Cy=H*.8-1.7*S;
+}
+
+let cielo;
+addEventListener('resize',medir);medir();
+// mide la fluidez real y solo entonces sube la nitidez; si le cuesta, vuelve atrás
+function afinar(ms){
+  if(tope||ms>200||(devicePixelRatio||1)<=1.5)return;
+  suma+=ms;if(++cuadros<120)return;
+  const media=suma/cuadros;suma=cuadros=0;
+  if(!fina&&media<18){fina=true;medir()}
+  else if(fina&&media>22){fina=false;tope=true;medir()}
+}
+function mece(px,py){
+  const k=Math.min(1,Math.max(0,(-py-.4)/2.6))**1.5*calma*(1+viento*2.5);
+  return[px+Math.sin(t*.9+py*1.7+px*.8)*.065*k,py+Math.sin(t*1.3+px*2.3)*.03*k];
+}
+// Geometría fija, preparada una sola vez
+const gruesas=ramas.filter(p=>p[0][2]>=.035);
+const finas=new Map();for(const p of ramas)if(p[0][2]<.035){const w=Math.round(Math.max(p[0][2]*.7,.007)*2000)/2000;if(!finas.has(w))finas.set(w,[]);finas.get(w).push(p)}
+const vias=guias.map(j=>ramas[0].slice(0,22).concat(ramas[j].slice(1)));
+const unicos=[...new Set(ramas.flat())];
+const HEBRAS=[[-.3,'rgba(3,0,8,.65)'],[.04,'rgba(195,145,205,.2)'],[.27,'rgba(3,0,8,.5)']];
+let madera;
+// posición mecida de cada punto en este fotograma
+function mecer(){for(const q of unicos){const [mx,my]=mece(q[0],q[1]);q.mx=mx;q.my=my}}
+function normales(via){
+  const n=via.n||(via.n=new Float64Array(via.length*2));
+  for(let i=0;i<via.length;i++){
+    const p=via[i-1]||via[i],q=via[i+1]||via[i],dx=q[0]-p[0],dy=q[1]-p[1],m=Math.hypot(dx,dy)||1;
+    n[i*2]=-dy/m;n[i*2+1]=dx/m;
+  }
+}
+gruesas.forEach(normales);vias.forEach(normales);
+function forma(pts,dx,dy){
+  const n=pts.n,fin=pts.length-1;x.beginPath();
+  for(let i=0;i<=fin;i++){const q=pts[i],w=q[2]/2,px=q.mx+n[i*2]*w+dx,py=q.my+n[i*2+1]*w+dy;i?x.lineTo(px,py):x.moveTo(px,py)}
+  for(let i=fin;i>=0;i--){const q=pts[i],w=q[2]/2;x.lineTo(q.mx-n[i*2]*w+dx,q.my-n[i*2+1]*w+dy)}
+  x.fill();
+  if(pts!==ramas[0])disco(x,pts[0].mx+dx,pts[0].my+dy,pts[0][2]/2,x.fillStyle);
+}
+function dibujarArbol(){
+  mecer();
+  x.strokeStyle='#261129';x.lineCap=x.lineJoin='round';
+  for(const [w,grupo] of finas){
+    x.lineWidth=w;x.beginPath();
+    for(const p of grupo){x.moveTo(p[0].mx,p[0].my);for(let i=1;i<p.length;i++)x.lineTo(p[i].mx,p[i].my)}
+    x.stroke();
+  }
+  // primero el filo de luna y encima la madera: así las uniones desaparecen
+  x.fillStyle='#8670b0';for(const p of gruesas)forma(p,.012,-.006);
+  if(!madera){madera=x.createLinearGradient(-1.2,0,1.2,0);madera.addColorStop(0,'#10071a');madera.addColorStop(.5,'#241128');madera.addColorStop(1,'#3d2346')}
+  x.fillStyle=madera;for(const p of gruesas)forma(p,0,0);
+  x.lineWidth=.009;
+  vias.forEach((via,k)=>{
+    for(const [m,col] of HEBRAS){
+      x.beginPath();
+      for(let i=0;i<via.length;i++){const q=via[i],o=q[2]*(m+(k-2)*.04+Math.sin(i*.3+k)*.05),px=q.mx+via.n[i*2]*o,py=q.my+via.n[i*2+1]*o;i?x.lineTo(px,py):x.moveTo(px,py)}
+      x.strokeStyle=col;x.stroke();
+    }
+  });
+}
+// coloca, gira y voltea sin apilar estados del lienzo
+let base;
+function sitio(px,py,giro,vuelta=1){
+  const c=Math.cos(giro),s=Math.sin(giro),{a,d:e,e:ox,f:oy}=base;
+  x.setTransform(a*c,e*s,-a*s*vuelta,e*c*vuelta,a*px+ox,e*py+oy);
+}
+function flor(q,alfa){
+  const [mx,my]=mece(q.x,q.y),s=q.s*(q.j?.85:1);
+  sitio(mx,my,Math.sin(t*1.6+q.ph)*.13*calma);x.globalAlpha=alfa;
+  x.drawImage(q.j?jade:R[q.k],-s/2,-s/2,s,s);
+}
+
+// ===== Regalos =====
+const REGALOS=[
+  [-1.35,.4,.3,'#5b2380','#f2d9ff','Regalo 1','Todo el que tengo,\nsin ninguna prisa.',{nieve:380,petalos:15,luciernagas:0,calido:0}],
+  [-.7,.34,.44,'#a3246c','#ffd3e8','Regalo 2','Volveré a florecer\naunque regrese el frío.',{nieve:0,petalos:190,brillo:1.9,luciernagas:0,calido:0}],
+  [0,.46,.3,'#17695c','#b9ffe4','Regalo 3','Para cuando el silencio\nse haga largo.'],
+  [.7,.34,.4,'#8f5716','#ffe2a6','Regalo 4','Que nunca camines\na oscuras.',{nieve:0,petalos:50,luciernagas:90,calido:1}],
+  [1.35,.42,.3,'#253784','#cfd8ff','Regalo 5']
+].map(([px,w,h,col,cinta,nombre,frase,cambios],j)=>{
+  const g={px,py:j%2?.06:.38,w,h,col,cinta,frase,cambios,a:0,hasta:0,b:document.createElement('button')};
+  g.b.className='regalo';g.b.hidden=true;g.b.innerHTML='<span>'+nombre+'</span>';g.b.onclick=()=>abrir(g);document.body.append(g.b);return g;
+});
+function regalo(g,j){
+  const {px,py,w,h,a}=g;
+  x.fillStyle='rgba(10,4,24,.55)';x.beginPath();x.ellipse(px,py,w*.78,.065,0,0,TAU);x.fill();
+  halo(x,px,py-h/2,w*1.3,'255,180,225',.2+.09*Math.sin(t*2+j)+a*.4);
+  if(a>.02){
+    const q=x.createLinearGradient(0,py-h,0,py-h-1.4);q.addColorStop(0,`rgba(255,235,195,${a*.65})`);q.addColorStop(1,'rgba(255,235,195,0)');
+    x.fillStyle=q;x.beginPath();x.moveTo(px-w*.4,py-h);x.lineTo(px-w,py-h-1.4);x.lineTo(px+w,py-h-1.4);x.lineTo(px+w*.4,py-h);x.fill();
+  }
+  const q=x.createLinearGradient(px-w/2,0,px+w/2,0);q.addColorStop(0,g.col);q.addColorStop(1,'#10081c');
+  x.fillStyle=q;x.fillRect(px-w/2,py-h,w,h);
+  x.fillStyle=g.cinta;x.fillRect(px-w*.06,py-h,w*.12,h);
+  x.save();x.translate(px,py-h-a*.3);x.rotate(-a*.4);
+  x.fillStyle=g.col;x.fillRect(-w*.56,-h*.2,w*1.12,h*.23);
+  x.fillStyle=g.cinta;x.fillRect(-w*.06,-h*.2,w*.12,h*.23);
+  for(const s of[-1,1]){x.beginPath();x.moveTo(0,-h*.2);x.bezierCurveTo(s*w*.55,-h*.8,s*w*.55,-h*.05,0,-h*.2);x.fill()}
+  x.restore();
+}
+
+// ===== Suelo: hierba, matas en flor, piedras y setas luminosas =====
+const tierra=document.createElement('canvas');tierra.width=2400;tierra.height=450;{
+  const g=tierra.getContext('2d'),loma=u=>-.04+.011*u*u+Math.sin(u*1.9)*.025;
+  g.setTransform(150,0,0,150,1200,37.5);
+  const q=g.createLinearGradient(0,-.05,0,1.7);[[0,'#433a6c'],[.15,'#232848'],[.55,'#101828'],[1,'#03040a']].forEach(p=>q.addColorStop(...p));
+  g.beginPath();for(let u=-8;u<=8;u+=.2)g.lineTo(u,loma(u));g.lineTo(8,2.75);g.lineTo(-8,2.75);g.fillStyle=q;g.fill();
+  const petalos=n=>{for(let i=0;i<n;i++){const u=r(-1,1)*r(0,4.5);g.save();g.translate(u,loma(u)+.02+r()*r());g.scale(1,.45);g.rotate(r(0,TAU));g.fillStyle=['#e67ab4','#a8447f','#ffbcdd'][i%3];petalo(g,r(.035,.07));g.restore()}};
+  petalos(900);
+  const cosas=Array.from({length:1400},()=>{const u=r(-7,7)*(r()<.5?.45:1),h=r()**1.3*1.6;return{u,v:loma(u)+h,e:.65+h*.5,t:r()}}).sort((a,b)=>a.v-b.v);
+  for(const {u,v,e,t} of cosas){
+    if(t<.66)for(let k=-3;k<4;k++){
+      g.strokeStyle=['#173a3e','#245a55','#37806e','#72bfa4'][Math.floor(r(0,r()<.15?4:3))];g.lineWidth=.012*e;
+      g.beginPath();g.moveTo(u+k*.012*e,v);g.quadraticCurveTo(u+k*.02*e,v-.1*e,u+k*.045*e+r(-.03,.03),v-r(.07,.2)*e);g.stroke();
+    }
+    else if(t<.76){const l=r(.18,.4)*e;g.drawImage(R[Math.floor(r(0,4))],u-l/2,v-l*.45,l,l*.62)}
+    else if(t<.95){const l=r(.05,.12)*e;g.drawImage(suelta,u,v-l*.8,l,l*.75)}
+    else if(t<.978){const l=r(.05,.12)*e;for(const [col,dy,m] of [['#575082',0,1],['#242040',.14,.93]]){g.fillStyle=col;g.beginPath();g.ellipse(u,v+l*dy,l*m,l*.55*m,0,0,TAU);g.fill()}}
+    else{halo(g,u,v-.08*e,.18*e,'130,255,215',.4);g.fillStyle='#d8fff0';g.fillRect(u-.008*e,v-.08*e,.016*e,.08*e);g.fillStyle='#74e8c0';g.beginPath();g.ellipse(u,v-.08*e,.045*e,.035*e,0,Math.PI,TAU);g.fill()}
+  }
+  petalos(350);
+  g.save();g.scale(1,.25);halo(g,0,.6,2.4,'255,125,200',.3);g.restore();
+}
+
+// ===== Dibujo =====
+// de vez en cuando cruza el cielo una estrella fugaz
+let estrella,proxima=14;
+function fugaz(dt){
+  if(calma<1)return;
+  if(!estrella){if(t<proxima)return;estrella={x:W*(.08+Math.random()*.5),y:H*(.08+Math.random()*.16),v:0};proxima=t+11+Math.random()*14}
+  const e=estrella;e.v+=.016*dt;const u=e.v/.9;if(u>=1){estrella=0;return}
+  const largo=Math.min(W,H)*.45,px=e.x+u*largo,py=e.y+u*largo*.42,a=Math.sin(u*Math.PI)*.8,g=x.createLinearGradient(px-largo*.3,py-largo*.126,px,py);
+  g.addColorStop(0,'rgba(255,240,250,0)');g.addColorStop(1,`rgba(255,244,230,${a})`);
+  x.strokeStyle=g;x.lineWidth=1.3;x.lineCap='round';x.beginPath();x.moveTo(px-largo*.3,py-largo*.126);x.lineTo(px,py);x.stroke();
+}
+function nueva(p){
+  const q=copas[Math.floor(Math.random()*copas.length)];
+  return Object.assign(p,{x:q.x+(Math.random()-.5)*q.s,y:q.y+(Math.random()-.5)*q.s*.5,z:Math.random(),p:Math.random()*TAU,piso:.02+Math.random()*.34,quieto:0,espera:Math.random()*9});
+}
+const caen=Array.from({length:200},()=>nueva({}));
+const copos=Array.from({length:400},()=>({x:Math.random(),y:Math.random(),z:Math.random(),p:Math.random()*TAU}));
+const chispas=[],M={...INICIAL};
+function sacudir(){viento=1;O.petalos=Math.max(O.petalos,120);caen.slice(0,120).forEach(p=>{nueva(p);p.espera=Math.random()*1.5})}
+function hojita(px,py,l,giro,vuelta,col,alfa){
+  sitio(px,py,giro,vuelta);x.globalAlpha=alfa;x.fillStyle=col;petalo(x,l);
+}
+function pintar(ahora){
+  if(antes)afinar(ahora-antes);
+  const dt=antes?Math.min(3,(ahora-antes)/16.67):1;antes=ahora;
+  t+=.016*dt;viento*=Math.pow(.98,dt);
+  const e=1-Math.pow(.945,dt);for(const k in V){M[k]+=(O[k]-M[k])*e;V[k]+=(M[k]-V[k])*e}
+  x.setTransform(d,0,0,d,0,0);
+  if(!cielo){cielo=x.createLinearGradient(0,0,0,H);cielo.addColorStop(0,'#01010a');cielo.addColorStop(1,'#080416')}x.fillStyle=cielo;x.fillRect(0,0,W,H);
+  x.fillStyle=`rgba(110,30,45,${V.calido*.16})`;x.fillRect(0,0,W,H);
+  for(let i=0;i<140;i++)disco(x,(i*137.51)%W,(i*83.77)%(H*.75),i%9?.7:1.4,`rgba(235,230,255,${.25+.25*Math.sin(t*1.5+i)})`);
+  fugaz(dt);
+  const lr=Math.min(W,H)*.14,lx=W*.74-V.fx*S*.15,ly=H*.23-(V.fy+1.7)*S*.15;
+  halo(x,lx,ly,lr*4,'170,160,255',.1);halo(x,lx,ly,lr*1.7,'255,240,250',.15);
+  x.drawImage(luna,lx-lr,ly-lr,lr*2,lr*2);
+
+  const k=S*V.z;
+  x.setTransform(d*k,0,0,d*k,d*(W/2-V.fx*k),d*(Cy-V.fy*k));
+  halo(x,0,-2.4,3,'190,55,150',.2*V.arbol*V.brillo);
+  x.globalAlpha=V.arbol;
+  x.globalAlpha=1;const an=Math.max(1,W/(15*k));x.drawImage(tierra,-8*an,-.25,16*an,3);x.globalAlpha=V.arbol;
+  
+  base=x.getTransform();
+  if(V.arbol>.003)for(const f of copas)if(f.atras)flor(f,V.arbol*(f.j?V.jade:.8));
+  x.setTransform(base);
+  x.globalAlpha=V.arbol;x.fillStyle='#160a18';x.strokeStyle='rgba(205,160,235,.3)';x.lineWidth=1.3/k;
+  if(V.arbol>.003)dibujarArbol();
+  if(V.arbol>.003)for(const f of copas)if(!f.atras)flor(f,V.arbol*(f.j?V.jade:.93));
+  x.globalAlpha=V.arbol;
+  if(V.arbol>.003)for(const f of floretas){const [mx,my]=mece(f.x,f.y);sitio(mx,my,f.ph+Math.sin(t*1.8+f.ph)*.2);x.drawImage(suelta,-f.s/2,-f.s/2,f.s,f.s)}
+  x.globalCompositeOperation='lighter';
+  if(V.arbol>.003)for(let i=0;i<copas.length;i+=4){const f=copas[i];flor(f,V.arbol*V.brillo*.07*(1+Math.sin(t*1.3+f.ph)))}
+  x.setTransform(base);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+  REGALOS.forEach((g,j)=>{
+    g.a+=((t<g.hasta?1:0)-g.a)*(1-Math.pow(.92,dt));
+    if(libre&&visibles){
+      regalo(g,j);
+      const an=Math.max(44,g.w*1.4*k),caja=[W/2+(g.px-V.fx)*k-an/2,Cy+(g.py-g.h-.2-V.fy)*k,an,(g.h+.2)*k+20].map(v=>v.toFixed(1));
+      if(g.caja!==''+caja){g.caja=''+caja;const [left,top,width,height]=caja.map(v=>v+'px');Object.assign(g.b.style,{left,top,width,height})}
+    }
+  });
+
+  base=x.getTransform();
+  caen.forEach((p,i)=>{
+    if(p.espera>0){if(i<V.petalos)p.espera-=.016*dt;return}
+    const cae=p.y<p.piso;
+    if(cae){p.y+=(.004+p.z*.004)*dt;p.x+=(Math.sin(t*1.4+p.p)*.006+.0015+viento*.01)*dt}
+    else if((p.quieto+=.016*dt)>4){nueva(p);p.espera=Math.random()*2;return}
+    hojita(p.x,p.y,.04+p.z*.045,cae?t*(.5+p.z)+p.p:p.p,cae?Math.cos(t*(1+p.z*2)+p.p):.4,i%12?(p.z>.5?'#ffd0e8':'#f27bbd'):'#8ff0c8',V.arbol*Math.max(0,1-p.quieto/4));
+  });
+  x.setTransform(d,0,0,d,0,0);
+  const suelo=Cy-V.fy*k;
+  for(let i=0;i<9;i++)brillar(NIEBLA,((i*.17+t*.007*(1+i%3))%1.4-.2)*W,suelo+25+(i%3)*18,Math.max(100,W*.15),.06);
+  copos.forEach((p,i)=>{
+    p.y=(p.y+(.0006+p.z*.0013)*calma*dt)%1;p.x=(p.x+(Math.sin(t*.8+p.p)*.0006+.0002)*calma*dt+1)%1;
+    if(i<V.nieve)disco(x,p.x*W,p.y*H,.6+p.z*2,`rgba(235,240,255,${.2+p.z*.6})`);
+    if(i<V.luciernagas){
+      const fx=(p.z+Math.sin(t*.3+p.p)*.05)*W,fy=H*(.45+((i*.137)%1)*.45)+Math.sin(t+p.p)*20;
+      brillar(LUZ,fx,fy,10,.35+.35*Math.sin(t*2.5+p.p));disco(x,fx,fy,1.4,'#fff3a8');
+    }
+  });
+  x.fillStyle=`rgba(0,0,5,${V.noche})`;x.fillRect(0,0,W,H);
+  for(let i=chispas.length-1;i>=0;i--){
+    const c=chispas[i];c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=.04*dt;c.a-=.01*dt;
+    if(c.a<=0)chispas.splice(i,1);else brillar(CHISPA,c.x,c.y,7,c.a);
+  }
+  requestAnimationFrame(pintar);
+}
+
+setInterval(()=>{if(libre&&!visibles&&hayRegalos()){mostrarRegalos();escribir(SECRETO)}},1000);
+
+// ===== Película =====
+function escribir(txt){
+  const v=$('#verso');v.className='';v.innerHTML='';let n=0;
+  for(const l of txt.split('\n')){
+    const fila=document.createElement('div');
+    for(const pal of l.split(' ')){const w=document.createElement('span');w.className='p';w.textContent=pal;w.style.animationDelay=n++*.22+'s';fila.append(w,' ')}
+    v.append(fila);
+  }
+}
+function fundir(despues){clearTimeout(reloj);$('#verso').className='sale';reloj=setTimeout(despues,550)}
+function escena(){
+  if(++paso>=ESCENAS.length)return fundir(final);
+  const [txt,z,fx,fy,cambios]=ESCENAS[paso];
+  Object.assign(O,{z,fx,fy},cambios);
+  fundir(()=>{escribir(txt);reloj=setTimeout(escena,3600+txt.length*60)});
+}
+function final(){
+  libre=true;document.body.classList.add('libre');
+  Object.assign(O,{z:1,fx:0,fy:-1.7,arbol:1,nieve:90,petalos:80,luciernagas:15,calido:0,brillo:1.3,jade:.5,noche:.12});
+  mostrarRegalos();$('#otra').hidden=false;escribir(despedida());
+}
+function mostrarRegalos(){visibles=hayRegalos();for(const g of REGALOS)g.b.hidden=!visibles}
+function pelicula(){
+  libre=false;document.body.classList.remove('libre');$('#otra').hidden=true;paso=-1;Object.assign(O,INICIAL);escena();
+}
+function lluvia(px,py){for(let i=0;i<24;i++)chispas.push({x:px,y:py,vx:Math.random()*5-2.5,vy:-Math.random()*3.5,a:1})}
+function abrir(g){
+  g.hasta=t+4;const b=g.b.getBoundingClientRect();lluvia(b.x+b.width/2,b.y);
+  if(!g.frase)return pelicula();
+  if(!g.cambios){if(!sonando)tocar()}else Object.assign(O,g.cambios);
+  fundir(()=>{escribir(g.frase);reloj=setTimeout(()=>fundir(()=>escribir(SECRETO)),4500)});
+}
+// «Cerezo en invierno»: pieza original para caja de música, 32 compases de 3 tiempos.
+// Invierno (re menor) → espera → verano (re mayor) → «allí te conocí».
+const CANCION={bpm:58,
+mel:`A5:2 F5:1 | D5:1 F5:1 A5:1 | C6:2 A5:1 | G5:3 | Bb5:1 A5:1 G5:1 | A5:2 F5:1 | D5:1 F5:1 Bb5:1 | A5:3 |
+A5:1 D6:1 F6:1 | E6:1 D6:1 A5:1 | C6:1 F6:1 A6:1 | G6:2 E6:1 | D6:1 Bb5:1 G5:1 | F5:1 A5:1 D6:1 | E6:2 C#6:1 | D6:3 |
+F#5:1 A5:1 D6:1 | E6:2 C#6:1 | D6:1 B5:1 F#5:1 | A5:3 | B5:1 D6:1 G6:1 | F#6:2 D6:1 | E6:1 G6:1 B5:1 | C#6:2 E6:1 |
+F#6:2 A6:1 | G6:1 F#6:1 E6:1 | F#6:1 D6:1 B5:1 | C#6:3 | B5:1 D6:1 G6:1 | Bb5:1 D6:1 G6:1 | F#6:2 D6:1 | D6:3`,
+ac:'Dm Bb F C Gm Dm Bb A Dm Bb F C Gm Dm A Dm D A/C# Bm F#m G D/F# Em A D A/C# Bm F#m G Gm D D'};
+const ACORDES={Dm:'D3 A3 D4 F4',Bb:'Bb2 F3 Bb3 D4',F:'F3 A3 C4 F4',C:'C3 G3 C4 E4',Gm:'G2 D3 G3 Bb3',A:'A2 E3 A3 C#4',
+D:'D3 A3 D4 F#4','A/C#':'C#3 A3 C#4 E4',Bm:'B2 F#3 B3 D4','F#m':'F#2 C#3 F#3 A3',G:'G2 D3 G3 B3','D/F#':'F#2 D3 A3 D4',Em:'E3 G3 B3 E4'};
+const midi=s=>{const m=/^([A-G])([#b]?)(\d)$/.exec(s);return(+m[3]+1)*12+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+// partitura → [segundo, nota, duración, intensidad]
+const PARTITURA=(()=>{
+  const n=[],beat=60/CANCION.bpm,compases=CANCION.mel.split('|'),ac=CANCION.ac.split(' ');let en=0;
+  compases.forEach((compas,b)=>{
+    const lento=b%8===7?1.1:b>=30?1.16:1,p=beat*lento,fuerza=b<8?.82:b<16?.9:b<24?1:b<30?1.08:.85;
+    const [g,q,o,a]=ACORDES[ac[b]].split(' ').map(midi);
+    (b<8?[g,q,o]:[g,q,o,a,o,q]).forEach((m,i,l)=>n.push([en+i*3*p/l.length,m,p*(i?1.6:3),Math.round((i?30:44)*fuerza)]));
+    let c=0;
+    for(const tok of compas.trim().split(/\s+/)){
+      const [nombre,d]=tok.split(':'),m=midi(nombre),cuando=en+c*p+.012;
+      n.push([cuando,m,p*+d*1.15,Math.round(78*fuerza)]);
+      if(b>=24&&b<30&&c===0)n.push([cuando+.03,m-12,p*+d,Math.round(40*fuerza)]);
+      c+=+d;
+    }
+    en+=3*p;
+  });
+  return{notas:n.sort((x,y)=>x[0]-y[0]),dura:en};
+})();
+
+// El instrumento se arma en el momento: caja de música grabada (como en el calendario) o, sin conexión, una propia
+const MOTOR='https://esm.sh/smplr@1.3.0?bundle';
+let bus,busCaja,salaEco,caja,cajaLista,sonando=false,turno=0;
+function prepararSala(){
+  audio=new(window.AudioContext||window.webkitAudioContext)();
+  const seg=3.6,imp=audio.createBuffer(2,seg*audio.sampleRate,audio.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=imp.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3.2}
+  const comp=audio.createDynamicsCompressor();comp.connect(audio.destination);
+  salaEco=audio.createConvolver();salaEco.buffer=imp;const mojado=audio.createGain();mojado.gain.value=.34;salaEco.connect(mojado);mojado.connect(comp);
+  salida=comp;
+}
+function nuevoBus(){bus=audio.createGain();bus.connect(salida);bus.connect(salaEco)}
+async function armarCaja(destino){
+  let limite;
+  try{
+    const SM=await Promise.race([import(MOTOR),new Promise((_,no)=>limite=setTimeout(no,7000))]);
+    const c=SM.Soundfont(audio,{instrument:'music_box',kit:'FluidR3_GM',volume:100,destination:destino,velocityCurve:'soft',notesToLoad:{notes:[...new Set(PARTITURA.notas.map(n=>n[1]))],fallback:'nearest'}});
+    await Promise.race([c.ready,new Promise((_,no)=>setTimeout(no,9000))]);
+    return c;
+  }catch{return null}finally{clearTimeout(limite)}
+}
+function lamina(midiN,ya,dur,vel){ // lengüeta de caja de música: golpe claro, cola larga
+  const f=440*2**((midiN-69)/12),v=(vel/127)**1.5*.23,cola=Math.max(1.4,Math.min(4.5,dur*1.7));
+  for(const [mult,vol,d] of [[1,1,cola],[2.001,.16,cola*.55],[3.01,.09,cola*.3],[6.27,.035,.16]]){
+    const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f*mult;
+    g.gain.setValueAtTime(0,ya);g.gain.linearRampToValueAtTime(v*vol,ya+.006);g.gain.exponentialRampToValueAtTime(.0005,ya+d);
+    o.connect(g);g.connect(bus);o.start(ya);o.stop(ya+d+.02);
+  }
+}
+const SILENCIO=(()=>{const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),s=(i,x)=>[...x].forEach((c,j)=>b[i+j]=c.charCodeAt(0));
+  s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+  return 'data:audio/wav;base64,'+btoa(String.fromCharCode(...b))})();
+let llave;
+function destrabar(){ // en iPhone, el interruptor de silencio calla Web Audio si no se hace esto
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  llave=llave||Object.assign(new Audio(SILENCIO),{loop:true});llave.play()?.catch(()=>{});
+}
+function rotulo(txt){$('#musica').textContent=txt}
+function callar(){
+  turno++;sonando=false;clearInterval(musica);musica=0;caja?.stop();llave?.pause();
+  if(bus){const viejo=bus;bus=null;viejo.gain.setTargetAtTime(0,audio.currentTime,.08);setTimeout(()=>viejo.disconnect(),600)}
+  rotulo('♪ Escuchar la melodía');
+}
+async function tocar(){
+  callar();const mio=turno;sonando=true;
+  if(!(window.AudioContext||window.webkitAudioContext)){rotulo('Este navegador no tiene audio');return}
+  destrabar();if(!audio)prepararSala();audio.resume();
+  rotulo('Armando la cajita…');
+  if(!busCaja){busCaja=audio.createGain();busCaja.connect(salida);busCaja.connect(salaEco)}
+  cajaLista=cajaLista||armarCaja(busCaja);
+  const caja_=await cajaLista;
+  if(mio!==turno)return;
+  caja=caja_;if(!caja){cajaLista=null;nuevoBus()}
+  rotulo('❚❚ Detener la melodía');
+  let i=0,origen=audio.currentTime+.15;
+  const programar=()=>{
+    const {notas,dura}=PARTITURA;
+    while(origen+notas[i][0]<audio.currentTime+.6){
+      const [s,m,d,v]=notas[i],ya=Math.max(audio.currentTime,origen+s);
+      if(caja)caja.start({note:m,time:ya,duration:d,velocity:v,ampRelease:1.6});else lamina(m,ya,d,v);
+      if(++i===notas.length){i=0;origen+=dura+2.5}
+    }
+  };
+  programar();musica=setInterval(programar,120);
+}
+$('#musica').onclick=()=>sonando?callar():tocar();
+$('#otra').onclick=pelicula;
+const rotularVer=()=>$('#ver').textContent=hayRegalos()?'🎁 Ocultar regalos':'🎁 Mostrar regalos';
+if(PRUEBA){$('#ver').hidden=false;rotularVer()}
+$('#ver').onclick=()=>{ // salta directo al final para poder probarlos
+  forzado=!hayRegalos();rotularVer();clearTimeout(reloj);$('#inicio')?.remove();empezado=true;final();
+};
+addEventListener('pagehide',callar);
+if(window.parent!==window)document.body.classList.add('dentro');
+// que la pantalla no se apague a mitad de la historia, y silencio al salir
+const despierta=()=>navigator.wakeLock?.request('screen').catch(()=>{});
+let empezado=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){audio?.suspend();return}
+  audio?.resume();if(sonando)llave?.play()?.catch(()=>{});antes=0;if(empezado)despierta();
+});
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&empezado&&e.target===document.body){e.preventDefault();c.click()}});
+$('#inicio').onclick=e=>{e.currentTarget.remove();empezado=true;despierta();if(!sonando)tocar().catch(()=>{sonando=false;rotulo('♪ Escuchar la melodía')});escena()};
+c.onclick=e=>{if(libre)sacudir();else if($('#verso').className!='sale')escena()};
+requestAnimationFrame(pintar);
+</script>
+</body>
+</html>
