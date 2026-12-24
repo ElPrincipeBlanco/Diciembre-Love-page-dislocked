@@ -150,7 +150,7 @@ const floretas=Array.from({length:220},()=>{const [px,py]=puntas[Math.floor(r(0,
 // Aparecen desde el 25 de diciembre. Con #regalos=si o #regalos=no se fuerza para revisar.
 const MODO=window.CEREZO_MODO||new URLSearchParams(location.hash.slice(1)).get('regalos')||'auto';
 // Solo en la página de pruebas hay un botón para mostrarlos u ocultarlos a mano
-const PRUEBA=window.CEREZO_PRUEBA||new URLSearchParams(location.hash.slice(1)).has('prueba');
+const PRUEBA=true; // Repositorio de pruebas: controles de regalos visibles.
 let forzado=null;
 const hayRegalos=()=>forzado??(MODO==='si'||(MODO==='auto'&&new Date()>=new Date(2026,11,25)));
 const SECRETO='Cada uno guarda un secreto.',MANANA='Tus regalos aparecerán mañana,\nel 25, en Navidad.';
