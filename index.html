@@ -155,7 +155,7 @@ function render(){
  let lab,cd=false;
  if(t<1){lab="Tu primer sobre se abre en";cd=true}
  else if(oc>=31)lab="Abriste los treinta y un sobres. Gracias por cada día.";
- else if(ALL_UNLOCKED&&oc<31)lab="Modo de prueba · los 31 sobres están disponibles";
+ else if(ALL_UNLOCKED&&oc<31)lab="Modo de prueba · los 31 sobres están disponibles · versión 3";
  else if(wt>0)lab=wt==1?"Tienes un sobre esperándote":`Tienes ${wt} sobres esperándote`;
  else{lab="El próximo sobre se abre en";cd=t<31}
  $("#st").innerHTML=`<p class="lab">${lab}</p>`+(cd?'<p class="cd" id="cd"></p>':"");
@@ -194,7 +194,7 @@ function openTree(){
  const w=document.createElement("div");w.id="tree";
  const f=document.createElement("iframe");f.title="Cerezo en invierno";f.allow="autoplay; screen-wake-lock";
  if(window.CEREZO_HTML)f.srcdoc=window.CEREZO_HTML.replace("<head>",`<head><script>window.CEREZO_MODO="${modo}";window.CEREZO_PRUEBA=${prueba}<\/script>`);
- else f.src="cerezo.html#regalos="+modo+(prueba?"&prueba=1":"");
+ else f.src="cerezo.html?v=3#regalos="+modo+(prueba?"&prueba=1":"");
  const x=document.createElement("button");x.textContent="← Volver";x.onclick=closeTree;
  w.append(f,x);document.body.append(w);
 }
