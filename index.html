@@ -195,7 +195,7 @@ function openTree(){
  const prueba=typeof ALL_UNLOCKED!=="undefined"&&ALL_UNLOCKED;
  const w=document.createElement("div");w.id="tree";
  const f=document.createElement("iframe");f.title="Cerezo en invierno";f.allow="autoplay; screen-wake-lock";
- f.src="cerezo.html?v=7#regalos="+modo+(prueba?"&prueba=1":"");
+ f.src="cerezo.html?v=6#regalos="+modo+(prueba?"&prueba=1":"");
  const x=document.createElement("button");x.textContent="← Volver";x.onclick=closeTree;
  w.append(f,x);document.body.append(w);document.body.classList.add("enarbol");
 }
