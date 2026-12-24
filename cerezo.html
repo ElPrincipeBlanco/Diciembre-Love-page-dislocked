@@ -442,7 +442,7 @@ function mostrar(g){
   document.body.append(caja);caja.querySelector('button').focus({preventScroll:true});
 }
 function cerrarJoya(){cancelAnimationFrame(animando);animando=0;$('#joya')?.remove();const volver=focoRegalo;focoRegalo=null;if(libre)escribir(SECRETO);volver?.focus({preventScroll:true})}
-addEventListener('keydown',e=>{if(e.key==='Escape')cerrarJoya()});
+addEventListener('keydown',e=>{if(!$('#joya'))return;if(e.key==='Escape'){cerrarJoya();return}if(e.key==='Tab'){e.preventDefault();$('#joya button')?.focus({preventScroll:true})}});
 
 // ===== Las tres piezas dibujadas =====
 function pieza(marco,dibuja,alt){
