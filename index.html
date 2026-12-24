@@ -92,6 +92,8 @@ hr{border:0;height:1px;margin:18px 0;background:linear-gradient(90deg,transparen
  .casket-play{min-height:49px;font-size:16px}
 }
 .tree-open{display:block;width:100%;min-height:51px;margin-top:18px;padding:12px 17px;border:1px solid #B98530;border-radius:30px;background:linear-gradient(135deg,#2a1240,#4a1c4e);color:#F6DCA4;font:italic 400 18px var(--serif);cursor:pointer}
+body.enarbol>:not(#tree){visibility:hidden}
+body.enarbol>:not(#tree),body.enarbol>:not(#tree) *{animation-play-state:paused!important}
 #tree{position:fixed;inset:0;z-index:20;background:#01010a}
 #tree iframe{width:100%;height:100%;border:0;display:block}
 #tree button{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;padding:7px 14px;border-radius:30px;border:1px solid rgba(246,220,164,.5);background:rgba(10,6,24,.75);color:#F6DCA4;font:15px var(--serif);cursor:pointer}
@@ -155,7 +157,7 @@ function render(){
  let lab,cd=false;
  if(t<1){lab="Tu primer sobre se abre en";cd=true}
  else if(oc>=31)lab="Abriste los treinta y un sobres. Gracias por cada día.";
- else if(ALL_UNLOCKED&&oc<31)lab="Modo de prueba · los 31 sobres están disponibles · versión 3";
+ else if(ALL_UNLOCKED&&oc<31)lab="Modo de prueba · los 31 sobres están disponibles · versión 4";
  else if(wt>0)lab=wt==1?"Tienes un sobre esperándote":`Tienes ${wt} sobres esperándote`;
  else{lab="El próximo sobre se abre en";cd=t<31}
  $("#st").innerHTML=`<p class="lab">${lab}</p>`+(cd?'<p class="cd" id="cd"></p>':"");
@@ -194,11 +196,11 @@ function openTree(){
  const w=document.createElement("div");w.id="tree";
  const f=document.createElement("iframe");f.title="Cerezo en invierno";f.allow="autoplay; screen-wake-lock";
  if(window.CEREZO_HTML)f.srcdoc=window.CEREZO_HTML.replace("<head>",`<head><script>window.CEREZO_MODO="${modo}";window.CEREZO_PRUEBA=${prueba}<\/script>`);
- else f.src="cerezo.html?v=3#regalos="+modo+(prueba?"&prueba=1":"");
+ else f.src="cerezo.html?v=4#regalos="+modo+(prueba?"&prueba=1":"");
  const x=document.createElement("button");x.textContent="← Volver";x.onclick=closeTree;
- w.append(f,x);document.body.append(w);
+ w.append(f,x);document.body.append(w);document.body.classList.add("enarbol");
 }
-function closeTree(){$("#tree")?.remove()}
+function closeTree(){$("#tree")?.remove();document.body.classList.remove("enarbol")}
 function openEnv(n){
  if(!ALL_UNLOCKED&&n>dayIdx(now())){toast(`Paciencia… este sobre se abre el ${n} de diciembre.`);return}
  const first=!isOp(n),L=D.letters[n-1],o=$("#ov");cur=L;curDay=n;

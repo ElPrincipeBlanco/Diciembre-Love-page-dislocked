@@ -42,6 +42,9 @@ button:focus-visible{outline:1px solid #ffd6a0}
 @keyframes flota{50%{transform:translateY(-9px)}}
 @keyframes destello{0%,70%,100%{opacity:0;transform:scale(.3) rotate(0)}82%{opacity:1;transform:scale(1.25) rotate(45deg)}}
 @media (prefers-reduced-motion:reduce){.vitrina:before,.marco,.brillo{animation:none}}
+.movil .vitrina:before{animation:none}
+.movil .marco img,.movil .marco canvas{filter:none}
+.movil .marco:before{content:"";position:absolute;inset:-6%;z-index:-1;background:radial-gradient(closest-side,rgba(255,205,235,.2),transparent)}
 </style>
 </head>
 <body>
@@ -64,6 +67,8 @@ const ESCENAS=[
 ['Allí te conocí.',.92,.2,-1.9,{brillo:1.8,noche:.08}]
 ];
 const $=s=>document.querySelector(s),c=$('#c'),x=c.getContext('2d'),TAU=Math.PI*2;
+const movil=matchMedia('(pointer:coarse)').matches;
+if(movil)document.documentElement.classList.add('movil');
 const calma=matchMedia('(prefers-reduced-motion: reduce)').matches?.25:1;
 let sem=11;const r=(a=0,b=1)=>a+(sem=sem*16807%2147483647)/2147483647*(b-a);
 const lienzo=n=>Object.assign(document.createElement('canvas'),{width:n,height:n});
@@ -113,6 +118,9 @@ const luna=lienzo(800);{
   for(let i=0;i<7000;i++)disco(g,r(0,800),r(0,800),r(.6,2.2),i%2?'rgba(255,255,255,.15)':'rgba(50,42,80,.15)');
   q=g.createRadialGradient(330,300,180,400,400,400);q.addColorStop(0,'rgba(20,14,50,0)');q.addColorStop(1,'rgba(20,14,50,.55)');g.fillStyle=q;g.fillRect(0,0,800,800);
 }
+const menor=(img,n)=>{const s=lienzo(n),g=s.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,n,n);return s};
+const R2=R.map(i=>menor(i,128)),jade2=menor(jade,128),suelta2=menor(suelta,64);
+let densidad=100; // píxeles de pantalla por unidad del árbol
 // ===== Árbol: tronco retorcido, ramas y raíces =====
 const ramas=[],puntas=[];
 const bez=(p,u)=>[0,1].map(k=>(1-u)**3*p[k]+3*(1-u)**2*u*p[k+2]+3*(1-u)*u*u*p[k+4]+u**3*p[k+6]);
@@ -163,7 +171,7 @@ let cielo;
 addEventListener('resize',medir);medir();
 // mide la fluidez real y solo entonces sube la nitidez; si le cuesta, vuelve atrás
 function afinar(ms){
-  if(tope||ms>200||(devicePixelRatio||1)<=1.5)return;
+  if(movil||tope||ms>200||(devicePixelRatio||1)<=1.5)return;
   suma+=ms;if(++cuadros<120)return;
   const media=suma/cuadros;suma=cuadros=0;
   if(!fina&&media<18){fina=true;medir()}
@@ -227,7 +235,8 @@ function sitio(px,py,giro,vuelta=1){
 function flor(q,alfa){
   const [mx,my]=mece(q.x,q.y),s=q.s*(q.j?.85:1);
   sitio(mx,my,Math.sin(t*1.6+q.ph)*.13*calma);x.globalAlpha=alfa;
-  x.drawImage(q.j?jade:R[q.k],-s/2,-s/2,s,s);
+  const chica=s*densidad<=128;
+  x.drawImage(q.j?(chica?jade2:jade):(chica?R2:R)[q.k],-s/2,-s/2,s,s);
 }
 
 // ===== Regalos =====
@@ -305,6 +314,8 @@ function hojita(px,py,l,giro,vuelta,col,alfa){
   sitio(px,py,giro,vuelta);x.globalAlpha=alfa;x.fillStyle=col;petalo(x,l);
 }
 function pintar(ahora){
+  if($('#joya')){antes=0;requestAnimationFrame(pintar);return}
+  if(movil&&antes&&ahora-antes<31){requestAnimationFrame(pintar);return}
   if(antes)afinar(ahora-antes);
   const dt=antes?Math.min(3,(ahora-antes)/16.67):1;antes=ahora;
   t+=.016*dt;viento*=Math.pow(.98,dt);
@@ -318,7 +329,7 @@ function pintar(ahora){
   halo(x,lx,ly,lr*4,'170,160,255',.1);halo(x,lx,ly,lr*1.7,'255,240,250',.15);
   x.drawImage(luna,lx-lr,ly-lr,lr*2,lr*2);
 
-  const k=S*V.z;
+  const k=S*V.z;densidad=k*d;
   x.setTransform(d*k,0,0,d*k,d*(W/2-V.fx*k),d*(Cy-V.fy*k));
   halo(x,0,-2.4,3,'190,55,150',.2*V.arbol*V.brillo);
   x.globalAlpha=V.arbol;
@@ -331,7 +342,7 @@ function pintar(ahora){
   if(V.arbol>.003)dibujarArbol();
   if(V.arbol>.003)for(const f of copas)if(!f.atras)flor(f,V.arbol*(f.j?V.jade:.93));
   x.globalAlpha=V.arbol;
-  if(V.arbol>.003)for(const f of floretas){const [mx,my]=mece(f.x,f.y);sitio(mx,my,f.ph+Math.sin(t*1.8+f.ph)*.2);x.drawImage(suelta,-f.s/2,-f.s/2,f.s,f.s)}
+  if(V.arbol>.003)for(const f of floretas){const [mx,my]=mece(f.x,f.y);sitio(mx,my,f.ph+Math.sin(t*1.8+f.ph)*.2);x.drawImage(f.s*densidad<=64?suelta2:suelta,-f.s/2,-f.s/2,f.s,f.s)}
   x.globalCompositeOperation='lighter';
   if(V.arbol>.003)for(let i=0;i<copas.length;i+=4){const f=copas[i];flor(f,V.arbol*V.brillo*.07*(1+Math.sin(t*1.3+f.ph)))}
   x.setTransform(base);x.globalCompositeOperation='source-over';x.globalAlpha=1;
@@ -436,7 +447,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')cerrarJoya()});
 function pieza(marco,dibuja,alt){
   const cv=Object.assign(document.createElement('canvas'),{width:800,height:1000}),g=cv.getContext('2d');
   cv.setAttribute('role','img');cv.setAttribute('aria-label',alt);marco.append(cv);
-  const paso_=ms=>{g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,400,500);dibuja(g,ms/1000);animando=requestAnimationFrame(paso_)};
+  let ult=-99;const paso_=ms=>{if(movil&&ms-ult<31){animando=requestAnimationFrame(paso_);return}ult=ms;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,400,500);dibuja(g,ms/1000);animando=requestAnimationFrame(paso_)};
   paso_(0);
 }
 function oro(g,x0,x1){const q=g.createLinearGradient(x0,0,x1,0);[[0,'#6b4713'],[.25,'#f7dc98'],[.45,'#c6933d'],[.7,'#fff0bd'],[1,'#704a14']].forEach(p=>q.addColorStop(...p));return q}
