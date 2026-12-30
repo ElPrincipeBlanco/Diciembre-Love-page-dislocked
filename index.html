@@ -269,6 +269,7 @@ function setUI(state){
  }
 }
 function stop(){
+ const recorded=document.querySelector("#let audio");if(recorded){recorded.pause();recorded.currentTime=0;}
  playToken++;
  if(finishTimer){clearTimeout(finishTimer);finishTimer=null}
  if(musicBox)musicBox.stop();
