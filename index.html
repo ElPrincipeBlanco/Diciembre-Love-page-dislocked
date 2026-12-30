@@ -172,7 +172,13 @@ function tick(){
 let tt;function toast(m,ms=3200){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),ms)}
 
 /* ---------- carta ---------- */
-const songHTML=L=>L.song?`<section class="music-casket">
+const songHTML=L=>L===D.letters[29]?`<section class="music-casket">
+<div class="casket-ornament"><span>✧</span><span>UNA CANCIÓN PARA TI</span><span>✧</span></div>
+<div class="casket-note">❧</div><h3>Una forma de estar</h3>
+<p class="casket-dedication">Para ti, mi amor. Con todo lo que siento.</p>
+<audio controls preload="none" style="width:100%;margin:12px 0" src="audio/una-forma-de-estar.mp3"></audio>
+<p class="casket-dedication">Una pequeña confesión del Príncipe Blanco: todavía no sé cantar como quisiera, así que le presté mi voz a una voz creada con ayuda de la tecnología. Pero la letra, la intención y cada sentimiento que dio vida a esta canción son míos. Esa parte, amor mío, no la creó nadie por mí.</p>
+</section>`:L.song?`<section class="music-casket">
  <div class="casket-ornament"><span>✧</span><span>MELODÍA HECHA PARA TI</span><span>✧</span></div>
  <div class="casket-note">❧</div>
  <h3>${esc(D.nanas[L.nana].n)}</h3>
