@@ -102,7 +102,8 @@ window.escarcha = seguir => {
     const R = Math.max(36, Math.min(W, H) * .09);
     g.globalCompositeOperation = 'destination-out';
     g.lineWidth = R * 2; g.strokeStyle = '#000'; g.shadowColor = '#000'; g.shadowBlur = R * .7;
-    let antes = null, recorrido = 0, listo = false;
+    let antes = null, recorrido = 0, listo = false, puntero = null;
+    const columnas = 12, filas = 18, celdas = new Set();
     const derretir = () => {
       if (listo) return;
       listo = true; c.style.opacity = 0; c.style.pointerEvents = 'none'; $('#aviso')?.remove();
@@ -113,13 +114,14 @@ window.escarcha = seguir => {
       const p = [e.clientX, e.clientY];
       g.beginPath(); g.moveTo(...antes || p); g.lineTo(p[0] + .1, p[1]); g.stroke();
       if (antes) recorrido += Math.min(120, Math.hypot(p[0] - antes[0], p[1] - antes[1]));
+      if (p[0] >= 0 && p[0] < W && p[1] >= 0 && p[1] < H) celdas.add(Math.floor(p[1] / H * filas) * columnas + Math.floor(p[0] / W * columnas));
       antes = p;
       if (recorrido > 200) $('#aviso')?.remove();
-      if (recorrido > (W + H) * 1.4) derretir();
+      if (recorrido > (W + H) * 1.4 && celdas.size >= columnas * filas * .42) derretir();
     };
-    c.onpointerdown = e => { antes = null; frotar(e); };
-    c.onpointermove = e => { if (antes && e.buttons) frotar(e); };
-    c.onpointerup = c.onpointercancel = c.onpointerleave = () => antes = null;
+    c.onpointerdown = e => { if (puntero !== null) return; puntero = e.pointerId; antes = null; c.setPointerCapture(e.pointerId); frotar(e); };
+    c.onpointermove = e => { if (puntero === e.pointerId && antes && e.buttons) frotar(e); };
+    c.onpointerup = c.onpointercancel = c.onlostpointercapture = e => { if (e.pointerId === puntero) { antes = null; puntero = null; } };
     // La escarcha solo desaparece al limpiarla; sin temporizador automático.
     requestAnimationFrame(() => requestAnimationFrame(() => c.style.opacity = 1));
   }, 1400);
