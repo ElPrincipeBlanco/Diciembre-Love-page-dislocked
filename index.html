@@ -97,6 +97,7 @@ body.enarbol>:not(#tree),body.enarbol>:not(#tree) *{animation-play-state:paused!
 #tree{position:fixed;inset:0;z-index:20;background:#01010a}
 #tree iframe{width:100%;height:100%;border:0;display:block}
 #tree button{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;padding:7px 14px;border-radius:30px;border:1px solid rgba(246,220,164,.5);background:rgba(10,6,24,.75);color:#F6DCA4;font:15px var(--serif);cursor:pointer}
+.test-preview{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;margin:20px auto 8px;padding:12px 22px;border:1px solid #d7a45f;border-radius:999px;background:linear-gradient(145deg,#32142b,#160d21);color:#f6dca4;font:inherit;cursor:pointer;box-shadow:0 0 18px #d7a45f26;transition:box-shadow .2s,transform .2s}.test-preview:hover{box-shadow:0 0 24px #d7a45f55;transform:translateY(-2px)}.test-preview:focus-visible{outline:2px solid #ff9db2;outline-offset:4px}.test-preview span:first-child{color:#ff9db2;font-size:1.25em}.test-preview:active{transform:scale(.98)}
 </style></head>
 <body>
 <div id="sky"></div>
@@ -109,7 +110,7 @@ body.enarbol>:not(#tree),body.enarbol>:not(#tree) *{animation-play-state:paused!
 <div class="bar"><i id="bar"></i></div>
 <p class="cnt" id="cnt"></p>
 <div id="st"></div>
-<button id="test-open-final" type="button" style="display:block;margin:18px auto;padding:12px 20px;border:1px solid #f6dca4;border-radius:24px;background:#641c39;color:#fff4d8;font:inherit;cursor:pointer">✧ Abrir ahora el sobre 31</button>
+<button id="test-open-final" type="button" class="test-preview" aria-label="Previsualizar el último sobre"><span aria-hidden="true">✧</span><span>Previsualizar el sobre 31</span></button>
 </header>
 <ol id="ls"></ol>
 <footer>Hecho con todo el cariño</footer>
@@ -379,9 +380,9 @@ function garland(){
 for(let i=0;i<70;i++){const s=document.createElement("i"),z=Math.random()*2+1;s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;--d:${2+Math.random()*4}s;animation-delay:-${Math.random()*5}s`;$("#sky").append(s)}
 if(NOMBRE)$("#para").textContent="para "+NOMBRE;
 garland();addEventListener("resize",garland);
-$("#test-open-final").addEventListener("click",()=>openEnv(31));
+$("#test-open-final").addEventListener("click",()=>{openEnv(31);$("#let").scrollTop=0;});
 render();setInterval(tick,1000);
 {const t=Math.min(dayIdx(now()),31),el=t>=1&&$(`li[data-n="${t}"]`);if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-150)}
-try{if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js?v=23",{updateViaCache:"none"}).catch(()=>{})}catch(e){}
+try{if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js?v=24",{updateViaCache:"none"}).catch(()=>{})}catch(e){}
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!LS.get("hint")){LS.set("hint","1");setTimeout(()=>toast("Para tenerla como app: toca Compartir y luego «Añadir a pantalla de inicio»",9000),1500)}
 </script></body></html>
