@@ -1,4 +1,4 @@
-const CACHE='diciembre-love-regalos-test-v27';
+const CACHE='diciembre-love-regalos-test-v28';
 const FILES=['./','index.html','cerezo.html','ultima-nevada.html','manifest.webmanifest','icons/icon.svg','recuerdo/index.html','recuerdo/config.js','recuerdo/escena.js','recuerdo/navidad.js','recuerdo/magia.js','recuerdo/detalles.js','recuerdo/paisaje.js','recuerdo/cuento.js','recuerdo/estilos.css','recuerdo/navidad.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('diciembre-love-regalos-test-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
