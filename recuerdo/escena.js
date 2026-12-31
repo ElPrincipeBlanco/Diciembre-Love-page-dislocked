@@ -2,7 +2,7 @@
 const C = window.RECUERDO, $ = s => document.querySelector(s), body = document.body;
 const sobre = $('#sobre'), carta = $('#carta'), inicio = $('#inicio'), bVoz = $('#voz'), pausa = $('#pausa'), vol = $('#volumen');
 const n = C.fotos.length, web = location.protocol.startsWith('http');
-let fase = 'inicio', i = 0, paso = 0, reloj;
+let fase = 'inicio', i = 0, paso = 0, reloj, esperandoEscarcha = false;
 
 /* Fotografías: [x, y, profundidad, giro] */
 const SOLO = [
@@ -67,12 +67,13 @@ function cambiar(f) {
 
 /* Recorrido */
 function avanzar() {
+  if (esperandoEscarcha || fase !== 'recuerdos') return;
   clearTimeout(reloj);
   if (paso >= n - 1) return cambiar('sobre');
   paso++; i = paso % n; destello = .7; componer(); programar();
 }
 addEventListener('retroceder', () => {
-  if (fase !== 'recuerdos' || paso < 1) return;
+  if (esperandoEscarcha || fase !== 'recuerdos' || paso < 1) return;
   clearTimeout(reloj); paso--; i = paso % n; componer(); programar();
 });
 document.addEventListener('visibilitychange', () => {
@@ -87,7 +88,9 @@ $('#escena').addEventListener('click', e => { if (fase === 'recuerdos' && !sobre
 inicio.onclick = () => {
   if (!ctx) iniciarAudio();
   inicio.hidden = true; $('#mando').hidden = false;
-  i = paso = 0; cambiar('recuerdos'); window.escarcha ? window.escarcha(programar) : programar();
+  i = paso = 0; esperandoEscarcha = true; cambiar('recuerdos');
+  const comenzar = () => { if (!esperandoEscarcha) return; esperandoEscarcha = false; if (fase === 'recuerdos') programar(); };
+  window.escarcha ? window.escarcha(comenzar) : comenzar();
 };
 
 sobre.onclick = () => {
