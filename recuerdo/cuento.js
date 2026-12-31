@@ -118,10 +118,9 @@ window.escarcha = seguir => {
       if (recorrido > (W + H) * 1.4) derretir();
     };
     c.onpointerdown = e => { antes = null; frotar(e); };
-    c.onpointermove = frotar;
+    c.onpointermove = e => { if (antes && e.buttons) frotar(e); };
     c.onpointerup = c.onpointercancel = c.onpointerleave = () => antes = null;
-    c.onkeydown = e => { if (e.key === 'Enter') derretir(); };
-    setTimeout(derretir, 14000);
+    // La escarcha solo desaparece al limpiarla; sin temporizador automático.
     requestAnimationFrame(() => requestAnimationFrame(() => c.style.opacity = 1));
   }, 1400);
 };
