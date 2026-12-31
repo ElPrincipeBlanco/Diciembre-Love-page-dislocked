@@ -98,6 +98,7 @@ body.enarbol>:not(#tree),body.enarbol>:not(#tree) *{animation-play-state:paused!
 #tree iframe{width:100%;height:100%;border:0;display:block}
 #tree button{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;padding:7px 14px;border-radius:30px;border:1px solid rgba(246,220,164,.5);background:rgba(10,6,24,.75);color:#F6DCA4;font:15px var(--serif);cursor:pointer}
 .test-preview{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;margin:20px auto 8px;padding:12px 22px;border:1px solid #d7a45f;border-radius:999px;background:linear-gradient(145deg,#32142b,#160d21);color:#f6dca4;font:inherit;cursor:pointer;box-shadow:0 0 18px #d7a45f26;transition:box-shadow .2s,transform .2s}.test-preview:hover{box-shadow:0 0 24px #d7a45f55;transform:translateY(-2px)}.test-preview:focus-visible{outline:2px solid #ff9db2;outline-offset:4px}.test-preview span:first-child{color:#ff9db2;font-size:1.25em}.test-preview:active{transform:scale(.98)}
+.gift-btn,.gift-test{display:block;margin:14px auto;padding:12px 22px;border-radius:24px;border:1px solid #d7a45f;background:#32142b;color:#f6dca4;font:inherit;cursor:pointer}.gift-btn:disabled{opacity:.5;cursor:not-allowed}.gift-test{font-size:.85em;background:transparent;border-style:dashed}.gift-btn[hidden],.gift-test[hidden],#gift-content[hidden]{display:none}#gift-content{padding:16px;color:#f6dca4;border-top:1px solid #d7a45f}
 </style></head>
 <body>
 <div id="sky"></div>
@@ -110,7 +111,7 @@ body.enarbol>:not(#tree),body.enarbol>:not(#tree) *{animation-play-state:paused!
 <div class="bar"><i id="bar"></i></div>
 <p class="cnt" id="cnt"></p>
 <div id="st"></div>
-<button id="test-open-final" type="button" class="test-preview" aria-label="Previsualizar el último sobre"><span aria-hidden="true">✧</span><span>Previsualizar el sobre 31</span></button>
+
 </header>
 <ol id="ls"></ol>
 <footer>Hecho con todo el cariño</footer>
@@ -170,7 +171,7 @@ function updateNewYear(){
  const el=$("#new-year-clock");if(!el)return;
  const target=new Date(2027,0,1,0,0,0),s=Math.max(0,Math.ceil((target-now())/1000)),p=n=>String(n).padStart(2,"0");
  el.textContent=(s>=86400?Math.floor(s/86400)+" d ":"")+p(Math.floor(s%86400/3600))+":"+p(Math.floor(s%3600/60))+":"+p(s%60);
- if(s===0)$("#new-year-label").textContent="Feliz Año Nuevo, amor mío. Ya estamos en 2027.";
+ const b=$("#gift-open");if(b&&s===0){b.disabled=false;b.textContent="🎁 Abrir el regalo";$("#new-year-label").textContent="El regalo ya está disponible."}
 }
 function tick(){
  updateNewYear();
@@ -229,7 +230,7 @@ function openEnv(n){
  if(!ALL_UNLOCKED&&n>dayIdx(now())){toast(`Paciencia… este sobre se abre el ${n} de diciembre.`);return}
  const first=!isOp(n),L=D.letters[n-1],o=$("#ov");cur=L;curDay=n;
  $("#env").innerHTML=env(n,"a","e");
- $("#let").innerHTML=`<p class="k">Día ${n}  ·  ${esc(L.k)}</p><h2>${esc(L.t)}</h2><div class="b">${L.b.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("")}</div>${n===31?`<section class="music-casket" style="text-align:center"><div class="casket-ornament"><span>✧</span><span>HACIA EL NUEVO AÑO</span><span>✧</span></div><h3>La última medianoche</h3><p id="new-year-clock" style="font:italic 32px Georgia,serif;color:#F6DCA4;font-variant-numeric:tabular-nums"></p><p id="new-year-label" class="casket-dedication">Cuenta regresiva hasta las 00:00 del 1 de enero de 2027.</p></section>`:""}${songHTML(L)}${treeHTML(n)}${snowHTML(n)}<hr><p class="sg">— El Príncipe Blanco</p><button class="cta" id="x">Guardar en el corazón</button>`;
+ $("#let").innerHTML=`<p class="k">Día ${n}  ·  ${esc(L.k)}</p><h2>${esc(L.t)}</h2><div class="b">${L.b.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("")}</div>${n===31?`<section class="music-casket" style="text-align:center"><div class="casket-ornament"><span>✧</span><span>HACIA EL NUEVO AÑO</span><span>✧</span></div><h3>La última medianoche</h3><p id="new-year-clock" style="font:italic 32px Georgia,serif;color:#F6DCA4;font-variant-numeric:tabular-nums"></p><p id="new-year-label" class="casket-dedication">Cuenta regresiva hasta las 00:00 del 1 de enero de 2027.</p><button type="button" class="gift-btn" id="gift-open" disabled>🔒 Abrir el regalo</button><button type="button" class="gift-test" id="gift-test">✧ Desbloquear regalo (prueba)</button><div id="gift-content" hidden><h3>Para ti, amor mío</h3><p>Esto no termina aquí. Feliz Año Nuevo, mi amor. Gracias por compartir otro año conmigo.</p></div></section>`:""}${songHTML(L)}${treeHTML(n)}${snowHTML(n)}<hr><p class="sg">— El Príncipe Blanco</p><button class="cta" id="x">Guardar en el corazón</button>`;
  $("#let").scrollTop=0;o.className="on"+(first?"":" quick");
  requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("go")));
  if(first){opened|=1<<(n-1);LS.set("opened",opened)}
@@ -365,7 +366,7 @@ async function play(index){
 }
 /* ---------- eventos ---------- */
 $("#ls").addEventListener("click",e=>{const li=e.target.closest("li");if(li)openEnv(+li.dataset.n)});
-$("#let").addEventListener("click",e=>{const id=e.target.id;if(id=="x")closeL();else if(id=="tr")openTree();else if(id=="nevada")openSnow();else if(id=="pl"){if(st=="idle")play(cur.nana);else stop()}});
+$("#let").addEventListener("click",e=>{const id=e.target.id;if(id=="gift-open"){if(!e.target.disabled){$("#gift-content").hidden=false;e.target.hidden=true;const t=$("#gift-test");if(t)t.hidden=true;}}else if(id=="gift-test"){const b=$("#gift-open");b.disabled=false;b.textContent="🎁 Abrir el regalo";e.target.hidden=true;$("#new-year-label").textContent="Vista previa de prueba: regalo desbloqueado.";}else if(id=="x")closeL();else if(id=="tr")openTree();else if(id=="nevada")openSnow();else if(id=="pl"){if(st=="idle")play(cur.nana);else stop()}});
 $("#ov").addEventListener("click",e=>{if(e.target.id=="ov")closeL()});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){if($("#tree"))closeTree();else if($("#ov").classList.contains("on"))closeL()}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
@@ -380,9 +381,8 @@ function garland(){
 for(let i=0;i<70;i++){const s=document.createElement("i"),z=Math.random()*2+1;s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;--d:${2+Math.random()*4}s;animation-delay:-${Math.random()*5}s`;$("#sky").append(s)}
 if(NOMBRE)$("#para").textContent="para "+NOMBRE;
 garland();addEventListener("resize",garland);
-$("#test-open-final").addEventListener("click",()=>{openEnv(31);$("#let").scrollTop=0;});
 render();setInterval(tick,1000);
 {const t=Math.min(dayIdx(now()),31),el=t>=1&&$(`li[data-n="${t}"]`);if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-150)}
-try{if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js?v=24",{updateViaCache:"none"}).catch(()=>{})}catch(e){}
+try{if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js?v=25",{updateViaCache:"none"}).catch(()=>{})}catch(e){}
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!LS.get("hint")){LS.set("hint","1");setTimeout(()=>toast("Para tenerla como app: toca Compartir y luego «Añadir a pantalla de inicio»",9000),1500)}
 </script></body></html>
