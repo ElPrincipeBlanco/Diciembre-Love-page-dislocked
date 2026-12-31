@@ -109,6 +109,7 @@ body.enarbol>:not(#tree),body.enarbol>:not(#tree) *{animation-play-state:paused!
 <div class="bar"><i id="bar"></i></div>
 <p class="cnt" id="cnt"></p>
 <div id="st"></div>
+<button id="test-open-final" type="button" style="display:block;margin:18px auto;padding:12px 20px;border:1px solid #f6dca4;border-radius:24px;background:#641c39;color:#fff4d8;font:inherit;cursor:pointer">✧ Abrir ahora el sobre 31</button>
 </header>
 <ol id="ls"></ol>
 <footer>Hecho con todo el cariño</footer>
@@ -378,6 +379,7 @@ function garland(){
 for(let i=0;i<70;i++){const s=document.createElement("i"),z=Math.random()*2+1;s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;--d:${2+Math.random()*4}s;animation-delay:-${Math.random()*5}s`;$("#sky").append(s)}
 if(NOMBRE)$("#para").textContent="para "+NOMBRE;
 garland();addEventListener("resize",garland);
+$("#test-open-final").addEventListener("click",()=>openEnv(31));
 render();setInterval(tick,1000);
 {const t=Math.min(dayIdx(now()),31),el=t>=1&&$(`li[data-n="${t}"]`);if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-150)}
 try{if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js?v=22",{updateViaCache:"none"}).catch(()=>{})}catch(e){}
